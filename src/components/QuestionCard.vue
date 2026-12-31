@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { attemptOf, recordAttempt } from '../composables/useProgress.js'
+import { attemptOf, isBookmarked, recordAttempt, toggleBookmark } from '../composables/useProgress.js'
 
 const props = defineProps({
   question: { type: Object, required: true },
   index: { type: Number, default: 0 },
   hidePrior: { type: Boolean, default: false },
   restore: { type: Boolean, default: false },
+  locked: { type: Boolean, default: false },
 })
 const emit = defineEmits(['checked'])
 
@@ -87,6 +88,15 @@ function notePrefix(i) {
       <span v-if="!hidePrior && prior && !checked" class="badge" :class="prior.correct ? 'done' : 'missed'">
         {{ prior.correct ? '✓ Previously correct' : '✗ Previously missed' }}
       </span>
+      <button
+        type="button"
+        class="bookmark-btn"
+        :aria-pressed="isBookmarked(question.id)"
+        :aria-label="(isBookmarked(question.id) ? 'Remove bookmark from' : 'Bookmark') + ' this question'"
+        @click="toggleBookmark(question.id)"
+      >
+        {{ isBookmarked(question.id) ? '★ Bookmarked' : '☆ Bookmark' }}
+      </button>
     </div>
     <fieldset>
       <legend>{{ question.scenario }}</legend>
@@ -110,10 +120,10 @@ function notePrefix(i) {
       </label>
     </fieldset>
     <div class="btn-row left">
-      <button v-if="!checked" type="button" class="btn" :disabled="!selected.length" @click="check">
+      <button v-if="!checked && !locked" type="button" class="btn" :disabled="!selected.length" @click="check">
         Check answer
       </button>
-      <button v-else type="button" class="btn secondary" @click="retry">Try again</button>
+      <button v-else-if="!locked" type="button" class="btn secondary" @click="retry">Try again</button>
     </div>
     <div v-if="checked" aria-live="polite">
       <p class="verdict" :class="wasCorrect ? 'ok' : 'bad'">

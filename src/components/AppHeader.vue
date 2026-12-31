@@ -11,6 +11,9 @@ const views = [
   { id: 'msq', label: 'MSQ' },
   { id: 'subjective', label: 'Subjective' },
   { id: 'mock', label: 'Mock' },
+  { id: 'tracker', label: 'Tracker' },
+  { id: 'cheat', label: 'Cheat sheet' },
+  { id: 'cards', label: 'Flashcards' },
 ]
 </script>
 

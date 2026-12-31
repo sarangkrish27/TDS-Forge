@@ -3,11 +3,17 @@
 A Vue 3 + Vite study app for the **Tools in Data Science (SE2002)** end-term exam on
 **10 January 2027** (Sep 2026 term, IIT Madras BS).
 
-Inside: 13 revision notes, 40 MCQ, 16 MSQ, 10 subjective tasks with model answers and
-self-grading rubrics, and a 45-minute timed mock — predicted from the May 2026 paper
-pattern and the Sep 2026 course content. Progress and your light/dark choice save
-automatically in your browser (localStorage). No external fonts, CDNs or images are
-loaded at runtime, so it works offline after install.
+Inside: 13 revision notes, **56 MCQ**, **24 MSQ**, **20 subjective tasks** (Set 1 + Set 2,
+including paired audit and flawed-advice sequences) with model answers and self-grading
+rubrics, a **90-minute full-length mock** under exam conditions (22 MCQ + 8 MSQ + 5 subjective,
+no feedback until you submit), the original 45-minute quick mock, a **weak-topic tracker and
+mistake notebook** with bookmarks, a printable **one-page cheat sheet**, and **flashcards**
+generated from the notes' recall checks. Everything is predicted from the May 2026 paper
+pattern and the Sep 2026 course content. Progress, bookmarks, flashcard grades and your
+light/dark choice save automatically in your browser (localStorage). No external fonts, CDNs
+or images are loaded at runtime, so it works offline after install.
+
+Made by [Sarang](https://hi-sarang.vercel.app/).
 
 ## Run it locally
 
@@ -38,26 +44,32 @@ tds-forge/
 ├── vite.config.js
 └── src/
     ├── main.js                 # createApp entry
-    ├── App.vue                 # view switching + theme
-    ├── assets/main.css         # design system (light + dark)
+    ├── App.vue                 # view switching + theme + leave-mock guard
+    ├── assets/main.css         # design system (light + dark, print sheet)
     ├── components/
     │   ├── AppHeader.vue       # logo, pill nav, dark-mode toggle
     │   ├── HeroSection.vue     # hero with floating cards
     │   ├── HomeView.vue        # overview, priorities, day plan
     │   ├── ProgressSummary.vue # progress bars + reset
     │   ├── NotesView.vue
-    │   ├── BankView.vue        # shared MCQ/MSQ bank with filters
+    │   ├── BankView.vue        # shared MCQ/MSQ bank with filters (incl. Bookmarked)
     │   ├── McqView.vue / MsqView.vue
-    │   ├── QuestionCard.vue    # one question, checking, explanations
-    │   ├── SubjectiveView.vue  # drafts, word count, model answers, self-score
-    │   └── MockView.vue        # timed mixed mock
+    │   ├── QuestionCard.vue    # one question, checking, explanations, bookmark
+    │   ├── SubjectiveView.vue  # Set 1/Set 2 filter, drafts, word count, self-score
+    │   ├── MockView.vue        # 90-min full mock + 45-min quick mock
+    │   ├── TrackerView.vue     # per-topic/week accuracy, mistakes, bookmarks
+    │   ├── CheatSheetView.vue  # printable one-page cheat sheet
+    │   └── FlashcardsView.vue  # recall-check flashcards, know/don't-know
     ├── composables/
     │   └── useProgress.js      # progress + theme store (localStorage)
     └── data/
         ├── notes.js            # 13 notes
-        ├── mcq.js              # 40 MCQ
-        ├── msq.js              # 16 MSQ
-        └── subjective.js       # 10 subjective tasks
+        ├── mcq.js              # MCQ 1–40
+        ├── mcq-extra.js        # MCQ 41–56 (thin-coverage topics)
+        ├── msq.js              # MSQ 1–16
+        ├── msq-extra.js        # MSQ 17–24 (thin-coverage topics)
+        ├── subjective.js       # subjective Set 1 (10 tasks)
+        └── subjective-extra.js # subjective Set 2 (10 tasks)
 ```
 
 ## Sources

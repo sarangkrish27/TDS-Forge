@@ -1,6 +1,8 @@
 // TDS Forge content — msq (same questions & answer keys as the original study site,
 // with explanations elaborated in plain English).
-export const msq = [
+import { msqExtra } from './msq-extra.js'
+
+const msqBase = [
  {
   "id": "msq-01",
   "kind": "msq",
@@ -519,3 +521,5 @@ export const msq = [
   "takeaway": "Exam habit: long tasks need checkpoints, state, budgets and recovery plans, because small errors compound over many steps."
  }
 ];
+
+export const msq = [...msqBase, ...msqExtra];

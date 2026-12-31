@@ -1,6 +1,8 @@
 // TDS Forge content — mcq (same questions & answer keys as the original study site,
 // with explanations elaborated in plain English).
-export const mcq = [
+import { mcqExtra } from './mcq-extra.js'
+
+const mcqBase = [
  {
   "id": "mcq-01",
   "kind": "mcq",
@@ -1002,3 +1004,5 @@ export const mcq = [
   "takeaway": "Exam habit: choose formats that preserve types and structure explicitly; silent coercion is where data quietly corrupts."
  }
 ];
+
+export const mcq = [...mcqBase, ...mcqExtra];

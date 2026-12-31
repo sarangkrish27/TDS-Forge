@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { notes } from '../data/notes.js'
 import { progress, toggleNoteRead } from '../composables/useProgress.js'
 
-const search = ref('')
+const props = defineProps({ initialSearch: { type: String, default: '' } })
+const search = ref(props.initialSearch || '')
 const priority = ref('All')
 const revealed = ref({})
 

@@ -6,7 +6,7 @@ const STORE_KEY = 'tds-endterm-sep2026-v1'
 export const THEME_KEY = 'tds-endterm-theme-v1'
 
 function defaultProgress() {
-  return { attempts: {}, notesRead: [], subjective: {} }
+  return { attempts: {}, notesRead: [], subjective: {}, bookmarks: [], flashcards: {} }
 }
 
 function load() {
@@ -18,6 +18,8 @@ function load() {
       attempts: parsed.attempts || {},
       notesRead: parsed.notesRead || [],
       subjective: parsed.subjective || {},
+      bookmarks: parsed.bookmarks || [],
+      flashcards: parsed.flashcards || {},
     }
   } catch (e) {
     return defaultProgress()
@@ -73,6 +75,22 @@ export function resetProgress() {
   progress.attempts = fresh.attempts
   progress.notesRead = fresh.notesRead
   progress.subjective = fresh.subjective
+  progress.bookmarks = fresh.bookmarks
+  progress.flashcards = fresh.flashcards
+}
+
+export function isBookmarked(id) {
+  return progress.bookmarks.includes(id)
+}
+
+export function toggleBookmark(id) {
+  const i = progress.bookmarks.indexOf(id)
+  if (i === -1) progress.bookmarks.push(id)
+  else progress.bookmarks.splice(i, 1)
+}
+
+export function setFlashcard(id, known) {
+  progress.flashcards[id] = known ? 'known' : 'unknown'
 }
 
 export function initialTheme() {

@@ -1,15 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue'
 import QuestionCard from './QuestionCard.vue'
-import { attemptOf } from '../composables/useProgress.js'
+import { attemptOf, isBookmarked } from '../composables/useProgress.js'
 
 const props = defineProps({
   kind: { type: String, required: true },
   questions: { type: Array, required: true },
+  initialTopic: { type: String, default: '' },
 })
 
 const search = ref('')
-const topic = ref('All topics')
+const topic = ref(props.initialTopic || 'All topics')
 const level = ref('All levels')
 const status = ref('All')
 
@@ -23,6 +24,7 @@ const filtered = computed(() =>
       if (status.value === 'Unattempted' && a) return false
       if (status.value === 'Correct' && !(a && a.correct)) return false
       if (status.value === 'Missed' && !(a && !a.correct)) return false
+      if (status.value === 'Bookmarked' && !isBookmarked(q.id)) return false
     }
     if (search.value) {
       const hay = (q.scenario + ' ' + q.topic + ' ' + q.options.join(' ')).toLowerCase()
@@ -64,7 +66,7 @@ const intro = computed(() =>
       </label>
       <label>Status
         <select v-model="status">
-          <option>All</option><option>Unattempted</option><option>Correct</option><option>Missed</option>
+          <option>All</option><option>Unattempted</option><option>Correct</option><option>Missed</option><option>Bookmarked</option>
         </select>
       </label>
     </div>

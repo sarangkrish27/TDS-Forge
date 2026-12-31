@@ -75,7 +75,7 @@ function doReset() {
       <button type="button" class="btn danger" @click="confirmingReset = true">Reset all progress</button>
     </div>
     <div v-else>
-      <p><strong>Are you sure?</strong> This erases all attempts, drafts, self-scores and notes marked read on this device. It cannot be undone.</p>
+      <p><strong>Are you sure?</strong> This erases all attempts, drafts, self-scores, bookmarks, flashcard progress and notes marked read on this device. It cannot be undone.</p>
       <div class="btn-row left">
         <button type="button" class="btn danger" @click="doReset">Yes, erase everything</button>
         <button type="button" class="btn secondary" @click="confirmingReset = false">Keep my progress</button>

@@ -1,6 +1,8 @@
 // TDS Forge content — subjective (same questions & answer keys as the original study site,
 // with explanations elaborated in plain English).
-export const subjective = [
+import { subjectiveExtra } from './subjective-extra.js'
+
+const subjectiveBase = [
  {
   "id": "subj-01",
   "title": "Write a Robust Triage Prompt",
@@ -159,4 +161,9 @@ export const subjective = [
   ],
   "examinerNote": "Eval design is where 'it seems to work' becomes a number you can defend: representative tasks, a held-out set, clear pass criteria, and guardrails against gaming the metric."
  }
+];
+
+export const subjective = [
+  ...subjectiveBase.map((t) => ({ set: 1, ...t })),
+  ...subjectiveExtra,
 ];

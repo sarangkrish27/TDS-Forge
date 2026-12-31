@@ -1,6 +1,17 @@
 <script setup>
+import { computed, ref } from 'vue'
 import { subjective } from '../data/subjective.js'
-import { subjectiveState } from '../composables/useProgress.js'
+import { isBookmarked, subjectiveState, toggleBookmark } from '../composables/useProgress.js'
+
+const setFilter = ref('All sets')
+const shown = computed(() =>
+  subjective.filter((t) => {
+    if (setFilter.value === 'Set 1' && t.set !== 1) return false
+    if (setFilter.value === 'Set 2' && t.set !== 2) return false
+    if (setFilter.value === 'Bookmarked' && !isBookmarked(t.id)) return false
+    return true
+  }),
+)
 
 function words(text) {
   const t = (text || '').trim()
@@ -12,23 +23,42 @@ function words(text) {
   <section class="card">
     <h2>Subjective Practice</h2>
     <p class="muted">
-      Ten tasks mirroring the May paper’s short-answer types — write a robust prompt, pick context
-      cards, ask stakeholder questions, design a rubric, audit by probability × impact, fix flawed
-      AI advice in one edit, and read an agent trace. Write your answer first, inside the word
-      limit, and only then reveal the model answer and grade yourself honestly against the rubric.
-      Remember the shape that earns marks: decision first, mechanism or number second, risk and
-      next check last.
+      Twenty tasks in two sets, mirroring the May paper’s short-answer types — write a robust
+      prompt, pick context cards, ask stakeholder questions, design a rubric, audit by probability
+      × impact, fix flawed AI advice in one edit, and read an agent trace. Set 2 uses fresh
+      scenarios, including paired audit and flawed-advice sequences. Write your answer first,
+      inside the word limit, and only then reveal the model answer and grade yourself honestly
+      against the rubric. Remember the shape that earns marks: decision first, mechanism or
+      number second, risk and next check last.
     </p>
+    <div class="filters">
+      <label>Set
+        <select v-model="setFilter">
+          <option>All sets</option><option>Set 1</option><option>Set 2</option><option>Bookmarked</option>
+        </select>
+      </label>
+    </div>
+    <p class="small muted">Showing {{ shown.length }} of {{ subjective.length }} tasks</p>
   </section>
 
-  <section v-for="(t, idx) in subjective" :key="t.id" class="card">
+  <p v-if="!shown.length" class="card muted">No tasks match that filter yet. Bookmark a task with its ☆ button and it will appear here.</p>
+  <section v-for="t in shown" :key="t.id" class="card">
     <div class="meta">
-      <span class="badge">Task {{ idx + 1 }} · {{ t.topic }}</span>
+      <span class="badge">Set {{ t.set }} · {{ t.topic }}</span>
       <span class="badge">{{ t.marks }} marks</span>
       <span class="badge">≤ {{ t.wordLimit }} words</span>
       <span v-if="subjectiveState(t.id).selfScore != null" class="badge done">
         ✓ Self-graded {{ subjectiveState(t.id).selfScore }} / {{ t.marks }}
       </span>
+      <button
+        type="button"
+        class="bookmark-btn"
+        :aria-pressed="isBookmarked(t.id)"
+        :aria-label="(isBookmarked(t.id) ? 'Remove bookmark from' : 'Bookmark') + ' this task'"
+        @click="toggleBookmark(t.id)"
+      >
+        {{ isBookmarked(t.id) ? '★ Bookmarked' : '☆ Bookmark' }}
+      </button>
     </div>
     <h3>{{ t.title }}</h3>
     <p class="prompt-text">{{ t.prompt }}</p>
