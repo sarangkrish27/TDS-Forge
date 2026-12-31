@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="TDS Forge — Specify. Verify. Score. Revision notes and scenario practice for the Tools in Data Science (SE2002) end-term exam on 10 January 2027." />
+    <title>TDS Forge — Specify. Verify. Score.</title>
+    <script>
+      // Resolve theme before first paint: saved choice, else system preference.
+      (function () {
+        var theme = null
+        try { theme = window.localStorage.getItem('tds-endterm-theme-v1') } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
