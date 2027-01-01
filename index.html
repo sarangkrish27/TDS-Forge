@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" style="color-scheme: light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,12 +7,14 @@
     <meta name="description" content="TDS Forge — Specify. Verify. Score. Revision notes and scenario practice for the Tools in Data Science (SE2002) end-term exam on 10 January 2027." />
     <title>TDS Forge — Specify. Verify. Score.</title>
     <script>
-      // Resolve theme before first paint: saved choice, else system preference.
+      // Resolve theme before first paint: light by default; dark only if the
+      // user previously clicked the toggle and that explicit choice was saved.
+      // The device/OS colour-scheme preference is intentionally not followed.
       (function () {
         var theme = null
         try { theme = window.localStorage.getItem('tds-endterm-theme-v1') } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          theme = 'light'
         }
         document.documentElement.setAttribute('data-theme', theme)
         document.documentElement.style.colorScheme = theme

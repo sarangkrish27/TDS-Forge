@@ -548,44 +548,50 @@ export const notes = [
   "title": "Exam Technique for Short Answers: Where 51% of the Marks Are",
   "week": "Exam skills",
   "priority": "High",
-  "idea": "In the May 2026 paper, 41 of 80 marks were short-answer questions. They do not reward long essays or memorised definitions. They reward a clear decision, a reason tied to the scenario, and an honest statement of what you would check next — all inside a word limit. Think of each answer as a short professional memo: decision first, evidence second, risk and next check last.",
+  "idea": "In the May 2026 paper, 41 of 80 marks were short-answer questions. These subjective answers are evaluated by AI agents against a rubric — not by a human examiner (MCQ/MSQ are objective and separate). An AI grader cannot infer your intent or give you the benefit of the doubt: if a marking point is not written explicitly, it is not marked. So write for unambiguous rubric matching: state the decision in the first line, use the question's own keywords, put one rubric point per numbered bullet or sentence, show numbers with units, name the mechanism, and state exclusions explicitly. Fluent padding earns nothing and can contradict your own answer.",
   "points": [
-   "Answer the exact decision asked. If the question says 'choose 3 and justify', choosing 5 without ranking loses marks even if your five are sensible.",
-   "Lead with your conclusion in the first sentence. Examiners read under time pressure; burying the decision at the end risks it being missed.",
-   "Use the numbers in the scenario. Compute the rate, the cost per outcome, or probability × impact — a number from the question is evidence; a generic slogan is not.",
-   "Name the mechanism, not just the label. 'IDOR — the server never checks the order belongs to this user' earns more than 'security issue'.",
-   "State remaining uncertainty and the cheapest check that would resolve it. The May paper repeatedly rewarded 'what I still don't know and how I'd verify it'.",
-   "Respect the word limit. Writing far beyond it signals you cannot prioritise — which is itself being tested. Draft, then cut adjectives first.",
-   "When asked to fix flawed AI advice in one edit, change the load-bearing claim (the wrong denominator, the unsafe step), not the wording around it.",
-   "For stakeholder questions: ask about the decision, the denominator/population, the time window, constraints, and what happens if the answer is wrong. Five sharp questions beat ten vague ones.",
+   "Answer the exact decision asked, in the exact count asked. If the question says 'choose 3 and justify', label your three 1/2/3 — choosing 5 without ranking cannot match a 'choose 3' rubric point, however sensible the five are.",
+   "Lead with the decision in the first line, labelled: 'Decision: hold the rollout.' The AI grader matches your text against rubric points; an explicit decision line makes that match unambiguous, while a decision buried at the end of a paragraph can be missed or read as a passing thought.",
+   "Mirror the question's structure. If it asks for 3 things, label 1/2/3 in the same order. One rubric point per numbered bullet or sentence — never pack two marking points into one vague sentence, and never split one point across the whole answer.",
+   "Use the question's own keywords and terms verbatim ('idempotency key', 'least privilege', 'expected loss'), define any abbreviation once, and avoid vague pronouns — write 'the refund tool must check order ownership', not 'it should check this'. The grader matches concepts it can see; synonyms and 'it/this/that' force it to guess.",
+   "Show the numbers, with units and the calculation: 'expected loss = probability × impact = 0.05 × ₹200 lakh = ₹10 lakh/quarter'. A number copied from the scenario is evidence the rubric can credit; a generic slogan ('this is risky') matches no marking point.",
+   "Name the mechanism, not just the label. 'IDOR — the server never checks the order belongs to this user' states the exact failure; 'security issue' could mean anything and earns the generic-answer mark: none.",
+   "State exclusions and rejections explicitly: 'I would NOT load phone numbers, because the mess-menu task never needs them.' Rubrics often award a point for what you deliberately left out — an AI grader cannot credit an exclusion you only implied by silence.",
+   "State remaining uncertainty, your assumption, and the cheapest check: 'Assumption: the 0.4% baseline is from the same cohort. Next check: compare canary vs control error rates for 1 hour.' If you are unsure, write the assumption down — an unstated assumption reads as a wrong claim.",
+   "Respect the word limit and do not pad. Generic best-practice filler ('use strong passwords, keep software updated') matches no rubric point, wastes your word budget, and fluent padding can accidentally contradict your decision — a contradiction can cost the point your correct sentence earned.",
+   "No irony, no implied reasoning, no hinting. Write every step of the reasoning you want marked, in plain literal sentences. The grader credits what is on the page, not what a sympathetic reader could reconstruct.",
+   "When asked to fix flawed AI advice in one edit, change the load-bearing claim (the wrong denominator, the unsafe step), not the wording around it — and label it: 'Edit: ...' followed by 'Flaw: ...'.",
+   "For stakeholder questions, number them and tie each to the decision it changes: ask about the decision, the denominator/population, the time window, constraints, and what happens if the answer is wrong. Five sharp labelled questions beat ten vague ones.",
    "Commit before you compare. Write your own answer first, then check against alternatives — fluent wrong answers anchor you if you read them first."
   ],
-  "goesWrong": "Students lose short-answer marks by (1) writing everything they know about the topic instead of deciding the scenario, (2) giving a decision with no mechanism or number, (3) ignoring constraints stated in the question (word limit, 'exactly 5', 'one edit', budget), and (4) presenting certainty where the scenario deliberately leaves uncertainty.",
-  "safeRule": "Decision → mechanism/number from the scenario → risk or uncertainty → next check. Inside the word limit, every time.",
+  "goesWrong": "Students lose short-answer marks by (1) implying a point instead of stating it — an AI grader gives no benefit of the doubt for intent, (2) burying the decision or never quite making one, (3) vague pronouns and synonyms where the question's own keyword was needed, (4) numbers without units or calculations, (5) ignoring stated constraints (word limit, 'exactly 5', 'one edit', budget), (6) padding with generic filler that contradicts the decision, and (7) presenting certainty where the scenario deliberately leaves uncertainty.",
+  "safeRule": "Decision (first line) → numbered rubric points using the question's keywords → mechanism + number with units → explicit exclusion ('I would NOT...') → uncertainty/assumption → next check. Inside the word limit. If it isn't written, it isn't marked.",
   "traps": [
-   "Restating the question in your own words — earns nothing.",
-   "Listing options without choosing — the paper tests judgment under constraints.",
-   "Generic best-practice lists ('use strong passwords, keep software updated') unconnected to the scenario.",
+   "Implied points — reasoning you meant but never wrote earns nothing from an AI grader.",
+   "Restating the question in your own words — earns nothing; use its keywords to answer it instead.",
+   "Listing options without choosing — the rubric marks judgment under constraints, not a menu.",
+   "Generic best-practice lists unconnected to the scenario — fluent padding matches no marking point.",
+   "Contradicting yourself in the padding after a correct decision — the grader may credit neither statement.",
    "Ignoring the stated budget/limit and answering a different, easier question."
   ],
   "recall": [
    {
-    "q": "What four parts should a short answer contain?",
-    "a": "Decision, mechanism/number from the scenario, risk or uncertainty, next check."
+    "q": "Subjective answers are graded by AI agents against a rubric. What shape should each answer take?",
+    "a": "Decision in the first line, then numbered points (one rubric point each) using the question's keywords, mechanism + number with units, an explicit exclusion, and uncertainty/assumption + next check."
    },
    {
-    "q": "Why lead with the conclusion?",
-    "a": "Examiners read fast; the decision is what is marked, so make it unmissable."
+    "q": "Why lead with a labelled 'Decision:' line?",
+    "a": "The AI grader matches your text to rubric points and cannot infer intent; an explicit first-line decision makes the marking point unambiguous."
    },
    {
-    "q": "What do you cut first when over the word limit?",
-    "a": "Adjectives and restatement — never the decision, the number, or the uncertainty."
+    "q": "Your key point is implied by your answer but never stated. How many marks does it earn?",
+    "a": "None. An AI grader gives no benefit of the doubt — if it isn't written explicitly, it isn't marked. Same for vague pronouns, irony and generic padding."
    },
    {
-    "q": "In a 'one edit' question, what do you change?",
-    "a": "The load-bearing wrong claim or unsafe step, not cosmetic wording."
+    "q": "In a 'one edit' question, what do you change, and how do you label it?",
+    "a": "The load-bearing wrong claim or unsafe step, not cosmetic wording. Label it 'Edit: ...' and name the flaw explicitly: 'Flaw: ...'."
    }
   ],
-  "deepDive": "Because short answers carry about half the paper, technique is not a soft extra; it is where the marks are. The examiner is scanning for a decision, a mechanism, a number from the scenario, and an honest next check. If you practise writing those four parts inside the word limit, you will sound like the professional the course is trying to produce — which is exactly what the rubric rewards."
+  "deepDive": "Because short answers carry about half the paper, technique is not a soft extra; it is where the marks are. Your reader is an AI agent checking your answer against a rubric, point by point. It does not get tired, but it also does not read your mind: it credits the decision you stated, the mechanism you named, the number you computed with units, and the exclusion you wrote down — and nothing you merely implied. Write each marking point as its own numbered, keyword-exact sentence inside the word limit, and there is nothing left for the grader to guess."
  }
 ];

@@ -9,7 +9,7 @@ const rules = [
   ['Traces are evidence', 'Decide from logs/traces of what happened, not fluent narration. Grade the path (steps, retries, errors), not only the outcome.'],
   ['Delegate ≠ abdicate', 'Other agents’/tools’ output is untrusted input. Verify proportionate to impact; accountability stays with you.'],
   ['Guardrails veto goals', 'In rollouts and A/B tests, error/latency/refund guardrails override revenue/conversion gains.'],
-  ['Decision first', 'Short answers: decision → mechanism/number → risk/next check. Inside the word limit.'],
+  ['Writing for the AI grader', 'Subjective answers are AI-graded against a rubric. Decision in line 1 → numbered points, one rubric point each → question keywords verbatim → mechanism + number with units → explicit “I would NOT…” → uncertainty/assumption + next check. Implied points, vague pronouns and padding earn nothing.'],
 ]
 const pairs = [
   ['Authentication vs Authorisation', 'AuthN = who are you? AuthZ = what may you do? Check both, server-side, every request (IDOR = missing AuthZ).'],
@@ -70,9 +70,10 @@ const formulas = [
         </tbody>
       </table>
       <div class="rule">
-        <strong>Last check before any answer:</strong> What is the denominator? Who is hurt in the
-        tail? What happens if the model is manipulated? What is irreversible here? What evidence
-        would change my mind?
+        <strong>Last check before any subjective answer:</strong> Is the decision in line 1? Is
+        every rubric point a numbered, explicit sentence with the question’s keywords? Numbers
+        with units? Exclusions stated? Nothing implied, nothing contradicting? Then: denominator,
+        tail risk, manipulation, irreversibility.
       </div>
     </section>
   </div>

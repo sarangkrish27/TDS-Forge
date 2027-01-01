@@ -280,6 +280,14 @@ onBeforeUnmount(() => {
     </template>
 
     <template v-if="phase === 'running' && section === 'subjective'">
+      <section class="card">
+        <div class="callout" style="margin: 0">
+          <strong>Subjective answers are graded by AI agents against a rubric</strong> — not by a
+          human examiner. Write each marking point explicitly: decision in the first line,
+          keywords from the question, numbered points, numbers with units, explicit exclusions
+          (“I would NOT…”). Implied points earn nothing.
+        </div>
+      </section>
       <section v-for="(t, i) in fullSubjective" :key="t.id" class="card">
         <div class="meta">
           <span class="badge">Subjective {{ i + 1 }} · {{ t.topic }}</span>
@@ -290,7 +298,7 @@ onBeforeUnmount(() => {
         <p class="prompt-text">{{ t.prompt }}</p>
         <label :for="'full-ans-' + t.id"><strong>Your answer</strong></label>
         <textarea :id="'full-ans-' + t.id" class="answer" v-model="fullDrafts[t.id]"
-          placeholder="Write your answer here, decision first…"></textarea>
+          placeholder="Decision: … then numbered points, one rubric point each…"></textarea>
         <div class="word-count" :class="{ over: words(fullDrafts[t.id]) > t.wordLimit }">
           {{ words(fullDrafts[t.id]) }} / {{ t.wordLimit }} words
           <template v-if="words(fullDrafts[t.id]) > t.wordLimit"> — over the limit; cut before submitting.</template>
@@ -327,7 +335,7 @@ onBeforeUnmount(() => {
         <div class="model-answer">{{ fullDrafts[t.id] || '(left blank)' }}</div>
         <h3>Model answer</h3>
         <div class="model-answer">{{ t.modelAnswer }}</div>
-        <div v-if="t.examinerNote" class="deep"><strong>What the examiner rewards.</strong> {{ t.examinerNote }}</div>
+        <div v-if="t.examinerNote" class="deep"><strong>What the AI grader checks.</strong> {{ t.examinerNote }}</div>
         <h3>Rubric — tick what you honestly earned</h3>
         <label v-for="(r, ri) in t.rubric" :key="ri" class="option">
           <input type="checkbox" :checked="!!(rubricChecks[t.id] || [])[ri]" @change="toggleRubric(t.id, ri)" />

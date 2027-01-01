@@ -9,8 +9,10 @@ rubrics, a **90-minute full-length mock** under exam conditions (22 MCQ + 8 MSQ 
 no feedback until you submit), the original 45-minute quick mock, a **weak-topic tracker and
 mistake notebook** with bookmarks, a printable **one-page cheat sheet**, and **flashcards**
 generated from the notes' recall checks. Everything is predicted from the May 2026 paper
-pattern and the Sep 2026 course content. Progress, bookmarks, flashcard grades and your
-light/dark choice save automatically in your browser (localStorage). No external fonts, CDNs
+pattern and the Sep 2026 course content. The site opens in **light mode by default** on every
+first visit, whatever your device setting; use the **☾ Dark** toggle in the header for dark
+mode. Progress, bookmarks, flashcard grades and your explicit light/dark choice save
+automatically in your browser (localStorage). No external fonts, CDNs
 or images are loaded at runtime, so it works offline after install.
 
 Made by [Sarang](https://hi-sarang.vercel.app/).

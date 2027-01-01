@@ -31,7 +31,9 @@ function toggleRecall(key) {
       Thirteen notes organised by exam theme rather than by content page, because the paper tests
       principles inside new scenarios. Each note gives you the idea in plain English, a fuller
       explanation of why it matters, what typically goes wrong, the safe decision rule, the traps
-      examiners set, and rapid recall checks. Read the High-priority notes first.
+      traps the questions set, and rapid recall checks. Read the High-priority notes first.
+      One fact shapes the last note: subjective answers are graded by AI agents against a
+      rubric, not by a human examiner — MCQ/MSQ are objective and separate.
     </p>
     <div class="filters">
       <label class="grow">Search
@@ -71,7 +73,7 @@ function toggleRecall(key) {
       <h3>What goes wrong</h3>
       <p>{{ n.goesWrong }}</p>
       <div class="rule"><strong>Safe decision rule:</strong> {{ n.safeRule }}</div>
-      <h3>Examiner traps</h3>
+      <h3>Traps to avoid</h3>
       <ul class="tight">
         <li v-for="(t, i) in n.traps" :key="i">{{ t }}</li>
       </ul>

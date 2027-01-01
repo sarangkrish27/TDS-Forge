@@ -31,6 +31,12 @@ function words(text) {
       against the rubric. Remember the shape that earns marks: decision first, mechanism or
       number second, risk and next check last.
     </p>
+    <div class="callout">
+      <strong>Subjective answers are graded by AI agents against a rubric</strong> — not by a human
+      examiner. Write each marking point explicitly: decision in the first line, keywords from
+      the question, numbered points, numbers with units, explicit exclusions (“I would NOT…”).
+      Implied points earn nothing: if it isn’t written, it isn’t marked.
+    </div>
     <div class="filters">
       <label>Set
         <select v-model="setFilter">
@@ -68,7 +74,7 @@ function words(text) {
       :id="'ans-' + t.id"
       class="answer"
       v-model="subjectiveState(t.id).draft"
-      placeholder="Write your answer here, decision first…"
+      placeholder="Decision: … then numbered points, one rubric point each…"
     ></textarea>
     <div class="word-count" :class="{ over: words(subjectiveState(t.id).draft) > t.wordLimit }">
       {{ words(subjectiveState(t.id).draft) }} / {{ t.wordLimit }} words
@@ -89,7 +95,7 @@ function words(text) {
     <div v-if="subjectiveState(t.id).revealed">
       <h3 style="margin-top: 1.1rem">Model answer</h3>
       <div class="model-answer">{{ t.modelAnswer }}</div>
-      <div v-if="t.examinerNote" class="deep"><strong>What the examiner rewards.</strong> {{ t.examinerNote }}</div>
+      <div v-if="t.examinerNote" class="deep"><strong>What the AI grader checks.</strong> {{ t.examinerNote }}</div>
       <h3>Rubric — grade yourself honestly</h3>
       <ul class="tight">
         <li v-for="(r, i) in t.rubric" :key="i">{{ r }}</li>

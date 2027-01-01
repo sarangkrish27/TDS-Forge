@@ -42,7 +42,9 @@ const mindset = [
     <p>
       Questions Q2–Q40, 80 marks in total. The short-answer section alone carried more than half
       the paper — which is why TDS Forge gives subjective practice equal weight to MCQ and MSQ,
-      instead of letting you hide in multiple choice.
+      instead of letting you hide in multiple choice. Subjective answers are graded by AI agents
+      against a rubric, not by a human examiner, so every marking point must be written
+      explicitly: decision first, numbered points, numbers with units, stated exclusions.
     </p>
     <div class="split" role="img" aria-label="Marks split: MCQ 22 marks, MSQ 17 marks, subjective 41 marks">
       <div class="s-mcq">MCQ · 22</div>
@@ -54,7 +56,7 @@ const mindset = [
       <tbody>
         <tr><td>MCQ</td><td>Q2–Q23 (22 questions)</td><td>22</td><td>One best decision in a new scenario; the distractors are plausible wrong actions, not silly ones.</td></tr>
         <tr><td>MSQ</td><td>Q24–Q31 (8 questions)</td><td>17</td><td>Selecting <em>all</em> valid statements — over-selection and under-selection both hurt.</td></tr>
-        <tr><td>Short answer</td><td>Q32–Q40 (9 questions)</td><td>41</td><td>Judgment under constraints: write a prompt, pick context, ask stakeholders, design a rubric, audit by probability × impact.</td></tr>
+        <tr><td>Short answer</td><td>Q32–Q40 (9 questions)</td><td>41</td><td>Judgment under constraints: write a prompt, pick context, ask stakeholders, design a rubric, audit by probability × impact. AI-graded against a rubric — implied points earn nothing.</td></tr>
       </tbody>
     </table>
     <div class="callout">
