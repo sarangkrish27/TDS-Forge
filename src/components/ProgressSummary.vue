@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { progress, resetProgress, storageOK } from '../composables/useProgress.js'
+import { attemptScore } from '../composables/scoring.js'
 import { notes } from '../data/notes.js'
 import { mcqAll as mcq, msqAll as msq, subjectiveAll as subjective } from '../data/tiers.js'
 
@@ -11,7 +12,12 @@ const confirmingReset = ref(false)
 
 function stats(bank) {
   const att = bank.filter((q) => progress.attempts[q.id])
-  return { attempted: att.length, correct: att.filter((q) => progress.attempts[q.id].correct).length }
+  const results = att.map((q) => attemptScore(q, progress.attempts[q.id]))
+  return {
+    attempted: att.length,
+    correct: results.filter((r) => r.correct).length,
+    partial: results.filter((r) => r.partial).length,
+  }
 }
 const mcqStats = computed(() => stats(mcq))
 const msqStats = computed(() => stats(msq))
@@ -20,7 +26,7 @@ const subjDone = computed(
 )
 const bars = computed(() => [
   { label: 'MCQ attempted', done: mcqStats.value.attempted, total: mcq.length, extra: mcqStats.value.correct + ' correct' },
-  { label: 'MSQ attempted', done: msqStats.value.attempted, total: msq.length, extra: msqStats.value.correct + ' correct' },
+  { label: 'MSQ attempted', done: msqStats.value.attempted, total: msq.length, extra: msqStats.value.correct + ' correct · ' + msqStats.value.partial + ' partial' },
   { label: 'Subjective self-graded', done: subjDone.value, total: subjective.length, extra: '' },
   { label: 'Notes read', done: progress.notesRead.length, total: notes.length, extra: '' },
 ])

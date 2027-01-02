@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import TierPicker from './TierPicker.vue'
+import OutputFormat from './OutputFormat.vue'
+import FormattedText from './FormattedText.vue'
 import { subjectiveByTier, TIERS, tierLabel } from '../data/tiers.js'
 import { isBookmarked, progress, subjectiveState, toggleBookmark } from '../composables/useProgress.js'
 
@@ -75,7 +77,9 @@ function words(text) {
         <strong>Subjective answers are graded by AI agents against a rubric</strong> — not by a human
         examiner. Write each marking point explicitly: decision in the first line, keywords from
         the question, numbered points, numbers with units, explicit exclusions (“I would NOT…”).
-        Implied points earn nothing: if it isn’t written, it isn’t marked.
+        Implied points earn nothing: if it isn’t written, it isn’t marked. Follow each task’s
+        stated <strong>Required output format</strong> exactly — exact keys, labels, columns and
+        order, no extra sections — because the grader checks format as well as content.
       </div>
       <div class="filters">
         <label>{{ tier === 'normal' ? 'Set' : 'Filter' }}
@@ -110,13 +114,14 @@ function words(text) {
       </div>
       <h3>{{ t.title }}</h3>
       <p class="prompt-text">{{ t.prompt }}</p>
+      <OutputFormat :format="t.outputFormat" />
 
       <label :for="'ans-' + t.id"><strong>Your answer</strong></label>
       <textarea
         :id="'ans-' + t.id"
         class="answer"
         v-model="subjectiveState(t.id).draft"
-        placeholder="Decision: … then numbered points, one rubric point each…"
+        placeholder="Write in the required output format above — exact labels/keys, in order…"
       ></textarea>
       <div class="word-count" :class="{ over: words(subjectiveState(t.id).draft) > t.wordLimit }">
         {{ words(subjectiveState(t.id).draft) }} / {{ t.wordLimit }} words
@@ -136,7 +141,7 @@ function words(text) {
 
       <div v-if="subjectiveState(t.id).revealed">
         <h3 style="margin-top: 1.1rem">Model answer</h3>
-        <div class="model-answer">{{ t.modelAnswer }}</div>
+        <div class="model-answer"><FormattedText :text="t.modelAnswer" /></div>
         <div v-if="t.examinerNote" class="deep"><strong>What the AI grader checks.</strong> {{ t.examinerNote }}</div>
         <h3>Rubric — grade yourself honestly</h3>
         <ul class="tight">

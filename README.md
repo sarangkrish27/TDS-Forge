@@ -11,7 +11,9 @@ confusable options (30 MCQ, 16 MSQ, 10 subjective), and **Harder than exam** (20
 cards; each level keeps its own filters, bookmarks and progress. Model answers and
 self-grading rubrics included, plus a **90-minute full-length mock** (drawn from the
 Normal bank) under exam conditions (22 MCQ + 8 MSQ + 5 subjective,
-no feedback until you submit), the original 45-minute quick mock, a **weak-topic tracker and
+no feedback until you submit), the original 45-minute quick mock. MSQ scoring follows the
+institute partial-marking rule everywhere (practice, both mocks, tracker): a correct-only
+subset earns proportional partial marks, any wrong option selected earns zero, a **weak-topic tracker and
 mistake notebook** with bookmarks, a printable **one-page cheat sheet**, and **flashcards**
 generated from the notes' recall checks. Everything is predicted from the May 2026 paper
 pattern and the Sep 2026 course content. The site opens in **light mode by default** on every
@@ -68,7 +70,8 @@ tds-forge/
     │   ├── CheatSheetView.vue  # printable one-page cheat sheet
     │   └── FlashcardsView.vue  # recall-check flashcards, know/don't-know
     ├── composables/
-    │   └── useProgress.js      # progress + theme store (localStorage)
+    │   ├── useProgress.js      # progress + theme store (localStorage)
+│   └── scoring.js          # shared MCQ/MSQ scoring (MSQ partial marking)
     └── data/
         ├── notes.js            # 13 notes
         ├── mcq.js              # MCQ 1–40

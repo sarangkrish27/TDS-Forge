@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import QuestionCard from './QuestionCard.vue'
 import { attemptOf, isBookmarked } from '../composables/useProgress.js'
+import { attemptScore } from '../composables/scoring.js'
 
 const props = defineProps({
   kind: { type: String, required: true },
@@ -29,9 +30,11 @@ const filtered = computed(() =>
     if (level.value !== 'All levels' && q.difficulty !== level.value) return false
     if (status.value !== 'All') {
       const a = attemptOf(q.id)
+      const r = attemptScore(q, a)
       if (status.value === 'Unattempted' && a) return false
-      if (status.value === 'Correct' && !(a && a.correct)) return false
-      if (status.value === 'Missed' && !(a && !a.correct)) return false
+      if (status.value === 'Correct' && !(r && r.correct)) return false
+      if (status.value === 'Partial' && !(r && r.partial)) return false
+      if (status.value === 'Missed' && !(r && r.status === 'zero')) return false
       if (status.value === 'Bookmarked' && !isBookmarked(q.id)) return false
     }
     if (search.value) {
@@ -43,7 +46,10 @@ const filtered = computed(() =>
 )
 const attempted = computed(() => props.questions.filter((q) => attemptOf(q.id)).length)
 const correctCount = computed(
-  () => props.questions.filter((q) => attemptOf(q.id)?.correct).length,
+  () => props.questions.filter((q) => attemptScore(q, attemptOf(q.id))?.correct).length,
+)
+const partialCount = computed(
+  () => props.questions.filter((q) => attemptScore(q, attemptOf(q.id))?.partial).length,
 )
 const title = computed(() => {
   const base = props.kind === 'mcq' ? 'MCQ Practice' : 'MSQ Practice — select all valid'
@@ -54,7 +60,7 @@ const introText = computed(
     props.intro ||
     (props.kind === 'mcq'
       ? 'One best decision per scenario, exactly as the paper sets it. Commit to an answer before checking, then read the explanation for every option — including why the tempting wrong ones fail. That is where the learning is.'
-      : 'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected, because in the real paper both mistakes cost marks.'),
+      : 'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected.'),
 )
 </script>
 
@@ -65,7 +71,12 @@ const introText = computed(
     </div>
     <h2>{{ title }}</h2>
     <p class="muted">{{ introText }}</p>
-    <p><strong>{{ attempted }} / {{ questions.length }} attempted · {{ correctCount }} correct</strong></p>
+    <div v-if="kind === 'msq'" class="callout">
+      <strong>MSQ partial marking:</strong> pick only options you’re sure of — one wrong option
+      zeroes the question, while missing a correct one only loses its share. A correct-only
+      subset earns partial marks (2 of 3 correct = 1.33/2); never guess an extra option.
+    </div>
+    <p><strong>{{ attempted }} / {{ questions.length }} attempted · {{ correctCount }} correct<template v-if="kind === 'msq'"> · {{ partialCount }} partial</template></strong></p>
     <div class="filters">
       <label class="grow">Search
         <input v-model="search" type="search" placeholder="Search scenarios…" />
@@ -83,7 +94,7 @@ const introText = computed(
       </label>
       <label>Status
         <select v-model="status">
-          <option>All</option><option>Unattempted</option><option>Correct</option><option>Missed</option><option>Bookmarked</option>
+          <option>All</option><option>Unattempted</option><option>Correct</option><option v-if="kind === 'msq'">Partial</option><option>Missed</option><option>Bookmarked</option>
         </select>
       </label>
     </div>

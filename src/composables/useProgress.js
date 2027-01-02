@@ -1,10 +1,14 @@
 import { reactive, watch } from 'vue'
+import { scoreQuestion } from './scoring.js'
 
 // Progress + theme persistence. Keys match the original study site so
 // progress carries over. Everything is stored only in this browser.
 const STORE_KEY = 'tds-endterm-sep2026-v1'
 export const THEME_KEY = 'tds-endterm-theme-v1'
-const STORE_VERSION = 2
+// v3: attempts also store earned/max/status from the shared scoring helper
+// (MSQ partial marking). Older attempts keep { selected, correct } and are
+// rescored from their selected indices wherever they are displayed.
+const STORE_VERSION = 3
 
 // Jan 2027 answer-pattern fix: MCQ/MSQ options were reordered (answer keys
 // unchanged) so position/length no longer predict correctness. Attempts saved
@@ -61,7 +65,9 @@ function load() {
     return {
       version: STORE_VERSION,
       attempts:
-        parsed.version === STORE_VERSION || parsed.version > STORE_VERSION
+        // Option-order migration applies only to pre-v2 stores; v2+ indices
+        // are already in the current option order and must not remap again.
+        parsed.version >= 2
           ? parsed.attempts || {}
           : migrateAttempts(parsed.attempts || {}),
       notesRead: parsed.notesRead || [],
@@ -101,8 +107,16 @@ export function attemptOf(id) {
   return progress.attempts[id] || null
 }
 
-export function recordAttempt(id, selected, correct) {
-  progress.attempts[id] = { selected: [...selected], correct }
+export function recordAttempt(question, selected) {
+  const result = scoreQuestion(question, selected)
+  progress.attempts[question.id] = {
+    selected: [...selected],
+    correct: result.correct, // full marks only; partials are not "correct"
+    earned: result.earned,
+    max: result.max,
+    status: result.status,
+  }
+  return result
 }
 
 export function toggleNoteRead(id) {

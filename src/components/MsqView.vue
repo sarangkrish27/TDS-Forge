@@ -4,6 +4,7 @@ import BankView from './BankView.vue'
 import TierPicker from './TierPicker.vue'
 import { msqByTier, TIERS } from '../data/tiers.js'
 import { progress } from '../composables/useProgress.js'
+import { attemptScore } from '../composables/scoring.js'
 
 const props = defineProps({
   initialTopic: { type: String, default: '' },
@@ -11,13 +12,13 @@ const props = defineProps({
 })
 
 const DESCS = {
-  normal: 'The original 24 select-all-valid questions. Learn where over- and under-selection cost marks.',
+  normal: 'The original 24 select-all-valid questions. A correct-only subset earns partial marks; one wrong option zeroes the question.',
   exam: 'May 2026 difficulty: statements are mostly true with one subtle flaw — a wrong denominator, an absolute word, a reversed cause.',
   hard: 'A step above the paper: interacting constraints where each statement must be checked against every condition in the stem.',
 }
 const INTROS = {
   normal:
-    'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected, because in the real paper both mistakes cost marks.',
+    'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected — under-selecting costs only that option’s share, over-selecting a wrong option costs everything.',
   exam:
     'Exam-level MSQ in the May 2026 style: most statements sound true, so hunt the one flaw in each — wrong denominator, “always/never”, correct fact with a wrong conclusion. The number of correct statements varies.',
   hard:
@@ -30,12 +31,17 @@ const tiers = computed(() =>
   TIERS.map((t) => {
     const bank = msqByTier[t.id]
     const attempted = bank.filter((q) => progress.attempts[q.id])
+    const results = attempted.map((q) => attemptScore(q, progress.attempts[q.id]))
     return {
       ...t,
       desc: DESCS[t.id],
       count: bank.length,
       done: attempted.length,
-      extra: attempted.filter((q) => progress.attempts[q.id].correct).length + ' correct',
+      extra:
+        results.filter((r) => r.correct).length +
+        ' correct · ' +
+        results.filter((r) => r.partial).length +
+        ' partial',
     }
   }),
 )
@@ -54,7 +60,7 @@ function back() {
   <TierPicker
     v-if="!tier"
     title="MSQ Practice — choose your level"
-    intro="Three levels of select-all-valid practice. Normal practice is the original bank; Exam level matches the previous-term paper, where statements are mostly true with one subtle flaw; Harder than exam pushes one step beyond it."
+    intro="Three levels of select-all-valid practice. Normal practice is the original bank; Exam level matches the previous-term paper, where statements are mostly true with one subtle flaw; Harder than exam pushes one step beyond it. MSQ partial marking applies at every level: pick only options you’re sure of — one wrong option zeroes the question, missing a correct one only loses its share."
     :tiers="tiers"
     @select="open"
   />

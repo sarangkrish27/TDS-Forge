@@ -9,7 +9,8 @@ const rules = [
   ['Traces are evidence', 'Decide from logs/traces of what happened, not fluent narration. Grade the path (steps, retries, errors), not only the outcome.'],
   ['Delegate ≠ abdicate', 'Other agents’/tools’ output is untrusted input. Verify proportionate to impact; accountability stays with you.'],
   ['Guardrails veto goals', 'In rollouts and A/B tests, error/latency/refund guardrails override revenue/conversion gains.'],
-  ['Writing for the AI grader', 'Subjective answers are AI-graded against a rubric. Decision in line 1 → numbered points, one rubric point each → question keywords verbatim → mechanism + number with units → explicit “I would NOT…” → uncertainty/assumption + next check. Implied points, vague pronouns and padding earn nothing.'],
+  ['MSQ partial marking', 'Pick only options you are sure of. Correct-only subset = partial marks (2 of 3 correct = 1.33/2); one wrong option selected = 0 for the whole question. Never guess an extra option.'],
+  ['Writing for the AI grader', 'Subjective answers are AI-graded against a rubric. Decision in line 1 → numbered points, one rubric point each → question keywords verbatim → mechanism + number with units → explicit “I would NOT…” → uncertainty/assumption + next check. Follow the stated output format exactly (keys/labels/columns/order, no extra sections) — format is graded too. Implied points, vague pronouns and padding earn nothing.'],
 ]
 const pairs = [
   ['Authentication vs Authorisation', 'AuthN = who are you? AuthZ = what may you do? Check both, server-side, every request (IDOR = missing AuthZ).'],

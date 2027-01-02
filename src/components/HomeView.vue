@@ -55,7 +55,7 @@ const mindset = [
       <thead><tr><th>Section</th><th>Questions (May)</th><th>Marks</th><th>What it really tests</th></tr></thead>
       <tbody>
         <tr><td>MCQ</td><td>Q2–Q23 (22 questions)</td><td>22</td><td>One best decision in a new scenario; the distractors are plausible wrong actions, not silly ones.</td></tr>
-        <tr><td>MSQ</td><td>Q24–Q31 (8 questions)</td><td>17</td><td>Selecting <em>all</em> valid statements — over-selection and under-selection both hurt.</td></tr>
+        <tr><td>MSQ</td><td>Q24–Q31 (8 questions)</td><td>17</td><td>Selecting <em>all</em> valid statements — a correct-only subset earns partial marks, but one wrong option zeroes the question.</td></tr>
         <tr><td>Short answer</td><td>Q32–Q40 (9 questions)</td><td>41</td><td>Judgment under constraints: write a prompt, pick context, ask stakeholders, design a rubric, audit by probability × impact. AI-graded against a rubric — implied points earn nothing.</td></tr>
       </tbody>
     </table>

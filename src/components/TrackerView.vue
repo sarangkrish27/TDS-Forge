@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import QuestionCard from './QuestionCard.vue'
 import { mcqAll, msqAll, objectiveAll, subjectiveAll, tierLabel } from '../data/tiers.js'
 import { progress } from '../composables/useProgress.js'
+import { attemptScore, formatMarks } from '../composables/scoring.js'
 
 const emit = defineEmits(['go'])
 const all = objectiveAll
@@ -35,17 +36,22 @@ function groupStats(keyOf) {
   const groups = {}
   for (const q of all) {
     const k = keyOf(q)
-    if (!groups[k]) groups[k] = { name: k, total: 0, attempted: 0, correct: 0 }
+    if (!groups[k]) groups[k] = { name: k, total: 0, attempted: 0, correct: 0, partial: 0, earned: 0, max: 0 }
     groups[k].total++
     const a = progress.attempts[q.id]
     if (a) {
+      const r = attemptScore(q, a)
       groups[k].attempted++
-      if (a.correct) groups[k].correct++
+      groups[k].earned += r.earned
+      groups[k].max += r.max
+      if (r.correct) groups[k].correct++
+      if (r.partial) groups[k].partial++
     }
   }
   return Object.values(groups).map((g) => ({
     ...g,
-    pct: g.attempted ? Math.round((g.correct / g.attempted) * 100) : null,
+    // Accuracy is by marks earned, so an MSQ partial counts fractionally.
+    pct: g.max ? Math.round((g.earned / g.max) * 100) : null,
   }))
 }
 const byTopic = computed(() =>
@@ -63,26 +69,37 @@ const weakest = computed(() =>
   byTopic.value.filter((g) => g.attempted >= 1 && g.pct !== null && g.pct < 70).slice(0, 5),
 )
 const attemptedTotal = computed(() => all.filter((q) => progress.attempts[q.id]).length)
-const correctTotal = computed(
-  () => all.filter((q) => progress.attempts[q.id]?.correct).length,
+const attemptResults = computed(() =>
+  all.filter((q) => progress.attempts[q.id]).map((q) => attemptScore(q, progress.attempts[q.id])),
 )
+const correctTotal = computed(() => attemptResults.value.filter((r) => r.correct).length)
+const partialTotal = computed(() => attemptResults.value.filter((r) => r.partial).length)
+const marksEarned = computed(() => attemptResults.value.reduce((s, r) => s + r.earned, 0))
+const marksMax = computed(() => attemptResults.value.reduce((s, r) => s + r.max, 0))
 const byTier = computed(() =>
   ['normal', 'exam', 'hard'].map((id) => {
     const bank = all.filter((q) => (q.tier || 'normal') === id)
     const attempted = bank.filter((q) => progress.attempts[q.id])
+    const results = attempted.map((q) => attemptScore(q, progress.attempts[q.id]))
     return {
       id,
       label: tierLabel(id),
       total: bank.length,
       attempted: attempted.length,
-      correct: attempted.filter((q) => progress.attempts[q.id].correct).length,
+      correct: results.filter((r) => r.correct).length,
+      partial: results.filter((r) => r.partial).length,
+      earned: results.reduce((s, r) => s + r.earned, 0),
+      max: results.reduce((s, r) => s + r.max, 0),
     }
   }),
 )
 
 // Snapshot so a card does not vanish the moment you retry it correctly.
 function snapshotMistakes() {
-  return all.filter((q) => progress.attempts[q.id] && !progress.attempts[q.id].correct)
+  // Anything short of full marks stays in the notebook — partial MSQ included.
+  return all.filter(
+    (q) => progress.attempts[q.id] && !attemptScore(q, progress.attempts[q.id]).correct,
+  )
 }
 const mistakes = ref(snapshotMistakes())
 function refreshMistakes() {
@@ -99,7 +116,10 @@ function retryTopic(g) {
   const inMcq = mcqAll.some((q) => q.topic === g.name)
   const bank = inMcq ? mcqAll : msqAll
   const missed = bank.filter(
-    (q) => q.topic === g.name && progress.attempts[q.id] && !progress.attempts[q.id].correct,
+    (q) =>
+      q.topic === g.name &&
+      progress.attempts[q.id] &&
+      !attemptScore(q, progress.attempts[q.id]).correct,
   )
   const tierCounts = {}
   for (const q of missed) tierCounts[q.tier || 'normal'] = (tierCounts[q.tier || 'normal'] || 0) + 1
@@ -121,17 +141,18 @@ function levelClass(g) {
     <h2>Weak-Topic Tracker &amp; Mistake Notebook</h2>
     <p class="muted">
       Accuracy per topic and per week from everything you have attempted — practice and mocks
-      alike. Weakest topics are listed first: revise the note, then retry the questions. Your
-      mistakes and bookmarks live here too, so the last two days of revision write themselves.
+      alike, with MSQ partial marks counted fractionally. Weakest topics are listed first: revise
+      the note, then retry the questions. Your mistakes and bookmarks live here too, so the last
+      two days of revision write themselves.
     </p>
     <p>
-      <strong>{{ correctTotal }} / {{ attemptedTotal }} attempted correct</strong>
-      <span class="muted"> · {{ mistakes.length }} in the mistake notebook · {{ progress.bookmarks.length }} bookmarked</span>
+      <strong>{{ formatMarks(marksEarned) }} / {{ marksMax }} marks from {{ attemptedTotal }} attempted</strong>
+      <span class="muted"> · {{ correctTotal }} full marks · {{ partialTotal }} partial · {{ mistakes.length }} in the mistake notebook · {{ progress.bookmarks.length }} bookmarked</span>
     </p>
     <p class="small muted">
       By level:
       <template v-for="(g, i) in byTier" :key="g.id">
-        <strong>{{ g.label }}</strong> {{ g.correct }}/{{ g.attempted }} correct of {{ g.total }}<template v-if="i < byTier.length - 1"> · </template>
+        <strong>{{ g.label }}</strong> {{ formatMarks(g.earned) }}/{{ g.max }} marks ({{ g.correct }} full<template v-if="g.partial">, {{ g.partial }} partial</template>) of {{ g.total }} questions<template v-if="i < byTier.length - 1"> · </template>
       </template>
     </p>
     <div class="btn-row left" role="tablist" aria-label="Tracker sections">
@@ -148,7 +169,7 @@ function levelClass(g) {
       <div v-for="g in weakest" :key="g.name" class="tracker-row">
         <span>
           <strong>{{ g.name }}</strong>
-          <span class="badge" :class="levelClass(g)">{{ g.correct }}/{{ g.attempted }} · {{ g.pct }}%</span>
+          <span class="badge" :class="levelClass(g)">{{ formatMarks(g.earned) }}/{{ g.max }} marks · {{ g.pct }}%</span>
         </span>
         <span class="btn-row left">
           <button type="button" class="btn secondary" @click="reviseTopic(g)">Revise the note</button>
@@ -168,12 +189,12 @@ function levelClass(g) {
       <section class="card">
         <h3>Accuracy by topic</h3>
         <table>
-          <thead><tr><th>Topic</th><th>Attempted</th><th>Correct</th><th>Accuracy</th></tr></thead>
+          <thead><tr><th>Topic</th><th>Attempted</th><th>Marks</th><th>Accuracy</th></tr></thead>
           <tbody>
             <tr v-for="g in byTopic" :key="g.name">
               <td>{{ g.name }}</td>
               <td>{{ g.attempted }} / {{ g.total }}</td>
-              <td>{{ g.correct }}</td>
+              <td>{{ formatMarks(g.earned) }} / {{ g.max }}</td>
               <td>
                 <span v-if="g.pct !== null" class="badge" :class="levelClass(g)">{{ g.pct }}%</span>
                 <span v-else class="muted">not attempted</span>
@@ -185,12 +206,12 @@ function levelClass(g) {
       <section class="card">
         <h3>Accuracy by week</h3>
         <table>
-          <thead><tr><th>Week</th><th>Attempted</th><th>Correct</th><th>Accuracy</th></tr></thead>
+          <thead><tr><th>Week</th><th>Attempted</th><th>Marks</th><th>Accuracy</th></tr></thead>
           <tbody>
             <tr v-for="g in byWeek" :key="g.name">
               <td>{{ g.name }}</td>
               <td>{{ g.attempted }} / {{ g.total }}</td>
-              <td>{{ g.correct }}</td>
+              <td>{{ formatMarks(g.earned) }} / {{ g.max }}</td>
               <td>
                 <span v-if="g.pct !== null" class="badge" :class="levelClass(g)">{{ g.pct }}%</span>
                 <span v-else class="muted">not attempted</span>
@@ -210,16 +231,17 @@ function levelClass(g) {
     <section class="card">
       <h3>Mistake notebook</h3>
       <p class="muted">
-        Every objective question you last answered wrong. Retry them here; a correct retry removes
-        the question from the notebook (use Refresh to update the list).
+        Every objective question you last answered without full marks — partial MSQ included.
+        Retry them here; a full-marks retry removes the question from the notebook (use Refresh
+        to update the list).
       </p>
       <div class="btn-row left">
         <button type="button" class="btn secondary" @click="refreshMistakes">Refresh list</button>
       </div>
     </section>
     <p v-if="!mistakes.length" class="card muted">
-      No mistakes recorded. Either everything attempted is correct — excellent — or nothing has
-      been attempted yet.
+      No mistakes or partials recorded. Either everything attempted earned full marks —
+      excellent — or nothing has been attempted yet.
     </p>
     <QuestionCard
       v-for="q in mistakes"

@@ -1,10 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import QuestionCard from './QuestionCard.vue'
+import OutputFormat from './OutputFormat.vue'
+import FormattedText from './FormattedText.vue'
 import { mcq } from '../data/mcq.js'
 import { msq } from '../data/msq.js'
 import { subjective } from '../data/subjective.js'
 import { recordAttempt } from '../composables/useProgress.js'
+import { formatMarks, scoreQuestion } from '../composables/scoring.js'
 
 const emit = defineEmits(['go', 'mock-active'])
 const mode = ref('full') // full | quick
@@ -42,13 +45,13 @@ function startQuick() {
   }, 1000)
 }
 function finishQuick() { finished.value = true; stopTimer() }
-function onChecked(q, correct) {
-  results.value[q.id] = correct
+function onChecked(q, result) {
+  results.value[q.id] = result
   if (Object.keys(results.value).length === set.value.length) finishQuick()
 }
 const answered = computed(() => Object.keys(results.value).length)
-const score = computed(() => (set.value || []).reduce((s, q) => s + (results.value[q.id] ? (q.kind === 'msq' ? 2 : 1) : 0), 0))
-const maxScore = computed(() => (set.value || []).reduce((s, q) => s + (q.kind === 'msq' ? 2 : 1), 0))
+const score = computed(() => (set.value || []).reduce((s, q) => s + (results.value[q.id]?.earned || 0), 0))
+const maxScore = computed(() => (set.value || []).reduce((s, q) => s + scoreQuestion(q, []).max, 0))
 const clock = computed(() => clockOf(secondsLeft.value))
 
 /* Full-length mock: 90 minutes, exam conditions, no feedback until submit */
@@ -66,26 +69,27 @@ const confirmSubmit = ref(false)
 const confirmAbandon = ref(false)
 let fullTimer = null
 
-const fullObjectiveMax = computed(() => fullObjective.value.reduce((s, q) => s + (q.kind === 'msq' ? 2 : 1), 0))
+const fullObjectiveMax = computed(() => fullObjective.value.reduce((s, q) => s + scoreQuestion(q, []).max, 0))
 const fullSubjectiveMax = computed(() => fullSubjective.value.reduce((s, t) => s + t.marks, 0))
 const fullTotalMax = computed(() => fullObjectiveMax.value + fullSubjectiveMax.value)
 const fullClock = computed(() => clockOf(fullSeconds.value))
 const objectiveAnswered = computed(() => fullObjective.value.filter((q) => (fullAnswers.value[q.id] || []).length).length)
 const subjectiveAnswered = computed(() => fullSubjective.value.filter((t) => words(fullDrafts.value[t.id]) > 0).length)
 const overLimit = computed(() => fullSubjective.value.filter((t) => words(fullDrafts.value[t.id]) > t.wordLimit))
-function isCorrect(q) {
-  const sel = fullAnswers.value[q.id] || []
-  return sel.length === q.answer.length && q.answer.every((i) => sel.includes(i))
+function fullResult(q) {
+  return scoreQuestion(q, fullAnswers.value[q.id] || [])
 }
-const objectiveScore = computed(() => fullObjective.value.reduce((s, q) => s + (isCorrect(q) ? (q.kind === 'msq' ? 2 : 1) : 0), 0))
+const objectiveScore = computed(() => fullObjective.value.reduce((s, q) => s + fullResult(q).earned, 0))
 const topicBreakdown = computed(() => {
   const groups = {}
   for (const q of fullObjective.value) {
-    if (!groups[q.topic]) groups[q.topic] = { topic: q.topic, total: 0, correct: 0 }
+    if (!groups[q.topic]) groups[q.topic] = { topic: q.topic, total: 0, earned: 0, max: 0 }
+    const r = fullResult(q)
     groups[q.topic].total++
-    if (isCorrect(q)) groups[q.topic].correct++
+    groups[q.topic].earned += r.earned
+    groups[q.topic].max += r.max
   }
-  return Object.values(groups).sort((a, b) => a.correct / a.total - b.correct / b.total || a.topic.localeCompare(b.topic))
+  return Object.values(groups).sort((a, b) => a.earned / a.max - b.earned / b.max || a.topic.localeCompare(b.topic))
 })
 const subjectiveScore = computed(() => fullSubjective.value.reduce((s, t) => s + (selfScores.value[t.id] || 0), 0))
 const allSelfScored = computed(() => fullSubjective.value.every((t) => selfScores.value[t.id] != null))
@@ -132,7 +136,7 @@ function requestSubmit() {
 function submitFull() {
   if (phase.value !== 'running') return
   stopFullTimer(); confirmSubmit.value = false; phase.value = 'review'
-  for (const q of fullObjective.value) recordAttempt(q.id, fullAnswers.value[q.id] || [], isCorrect(q))
+  for (const q of fullObjective.value) recordAttempt(q, fullAnswers.value[q.id] || [])
   window.scrollTo(0, 0)
 }
 function abandonFull() {
@@ -176,6 +180,8 @@ onBeforeUnmount(() => {
         One 90:00 countdown for everything. <strong>No feedback, explanations or model answers
         until you submit</strong> or time expires — exactly like the real paper. You may change any
         answer before submitting, and move freely between the Objective and Subjective sections.
+        <strong>MSQ strategy:</strong> pick only options you’re sure of — one wrong option zeroes
+        the question, while missing a correct one only loses its share (partial marks).
       </p>
 
       <div v-if="phase === 'idle'" class="btn-row left">
@@ -224,22 +230,22 @@ onBeforeUnmount(() => {
 
       <template v-else>
         <p class="lead">
-          <strong>Objective score: {{ objectiveScore }} / {{ fullObjectiveMax }}</strong>
+          <strong>Objective score: {{ formatMarks(objectiveScore) }} / {{ fullObjectiveMax }}</strong>
           · Subjective self-score: {{ subjectiveScore }} / {{ fullSubjectiveMax }}
           <template v-if="!allSelfScored"> (self-score every task below to finalise)</template>
         </p>
         <p class="lead">
-          <strong>Final total: {{ objectiveScore + subjectiveScore }} / {{ fullTotalMax }}</strong>
+          <strong>Final total: {{ formatMarks(objectiveScore + subjectiveScore) }} / {{ fullTotalMax }}</strong>
           <span class="muted"> · time used {{ clockOf(FULL_SECONDS - fullSeconds) }} of 90:00</span>
         </p>
         <h3>Per-topic breakdown (objective)</h3>
         <table>
-          <thead><tr><th>Topic</th><th>Correct</th><th>Accuracy</th></tr></thead>
+          <thead><tr><th>Topic</th><th>Marks</th><th>Accuracy</th></tr></thead>
           <tbody>
             <tr v-for="g in topicBreakdown" :key="g.topic">
               <td>{{ g.topic }}</td>
-              <td>{{ g.correct }} / {{ g.total }}</td>
-              <td><span class="badge" :class="g.correct / g.total < 0.5 ? 'high' : g.correct / g.total < 0.7 ? 'medium' : 'low'">{{ Math.round((g.correct / g.total) * 100) }}%</span></td>
+              <td>{{ formatMarks(g.earned) }} / {{ g.max }}</td>
+              <td><span class="badge" :class="g.earned / g.max < 0.5 ? 'high' : g.earned / g.max < 0.7 ? 'medium' : 'low'">{{ Math.round((g.earned / g.max) * 100) }}%</span></td>
             </tr>
           </tbody>
         </table>
@@ -259,7 +265,7 @@ onBeforeUnmount(() => {
       <section v-for="(q, i) in fullObjective" :key="q.id" class="card">
         <div class="meta">
           <span class="badge">{{ q.kind === 'msq' ? 'MSQ' : 'MCQ' }} {{ i + 1 }} · {{ q.topic }}</span>
-          <span class="badge">{{ q.kind === 'msq' ? '2 marks · select all valid' : '1 mark' }}</span>
+          <span class="badge">{{ q.kind === 'msq' ? '2 marks · select all valid · partial marks for correct-only picks' : '1 mark' }}</span>
           <span v-if="(fullAnswers[q.id] || []).length" class="badge done">✓ Answered</span>
         </div>
         <fieldset>
@@ -285,7 +291,9 @@ onBeforeUnmount(() => {
           <strong>Subjective answers are graded by AI agents against a rubric</strong> — not by a
           human examiner. Write each marking point explicitly: decision in the first line,
           keywords from the question, numbered points, numbers with units, explicit exclusions
-          (“I would NOT…”). Implied points earn nothing.
+          (“I would NOT…”). Implied points earn nothing. Follow each task’s stated
+          <strong>Required output format</strong> exactly — exact keys, labels, columns and
+          order, no extra sections — because the grader checks format as well as content.
         </div>
       </section>
       <section v-for="(t, i) in fullSubjective" :key="t.id" class="card">
@@ -296,9 +304,10 @@ onBeforeUnmount(() => {
         </div>
         <h3>{{ t.title }}</h3>
         <p class="prompt-text">{{ t.prompt }}</p>
+        <OutputFormat :format="t.outputFormat" />
         <label :for="'full-ans-' + t.id"><strong>Your answer</strong></label>
         <textarea :id="'full-ans-' + t.id" class="answer" v-model="fullDrafts[t.id]"
-          placeholder="Decision: … then numbered points, one rubric point each…"></textarea>
+          placeholder="Write in the required output format above — exact labels/keys, in order…"></textarea>
         <div class="word-count" :class="{ over: words(fullDrafts[t.id]) > t.wordLimit }">
           {{ words(fullDrafts[t.id]) }} / {{ t.wordLimit }} words
           <template v-if="words(fullDrafts[t.id]) > t.wordLimit"> — over the limit; cut before submitting.</template>
@@ -331,10 +340,11 @@ onBeforeUnmount(() => {
         </div>
         <h3>{{ t.title }}</h3>
         <p class="prompt-text">{{ t.prompt }}</p>
+        <OutputFormat :format="t.outputFormat" />
         <h3>Your answer</h3>
         <div class="model-answer">{{ fullDrafts[t.id] || '(left blank)' }}</div>
         <h3>Model answer</h3>
-        <div class="model-answer">{{ t.modelAnswer }}</div>
+        <div class="model-answer"><FormattedText :text="t.modelAnswer" /></div>
         <div v-if="t.examinerNote" class="deep"><strong>What the AI grader checks.</strong> {{ t.examinerNote }}</div>
         <h3>Rubric — tick what you honestly earned</h3>
         <label v-for="(r, ri) in t.rubric" :key="ri" class="option">
@@ -359,7 +369,9 @@ onBeforeUnmount(() => {
         time in roughly the May proportions, with instant feedback as you check each answer.
         Afterwards, write two subjective answers under their word limits — that mirrors the other
         half of the real paper. Mock answers also update your overall progress, so your home-page
-        bars stay honest.
+        bars stay honest. <strong>MSQ strategy:</strong> pick only options you’re sure of — one
+        wrong option zeroes the question, while missing a correct one only loses its share
+        (partial marks).
       </p>
       <div v-if="!set" class="btn-row left">
         <button type="button" class="btn" @click="startQuick">Start mock (45:00) →</button>
@@ -370,7 +382,7 @@ onBeforeUnmount(() => {
         <button type="button" class="btn secondary" @click="finishQuick">Finish mock</button>
       </div>
       <div v-else>
-        <p class="lead"><strong>Mock score: {{ score }} / {{ maxScore }}</strong> ({{ answered }} of {{ set.length }} answered)</p>
+        <p class="lead"><strong>Mock score: {{ formatMarks(score) }} / {{ maxScore }}</strong> ({{ answered }} of {{ set.length }} answered)</p>
         <p class="muted">
           Review the explanations below for anything you missed — name the trap that caught you —
           then complete two subjective tasks under word limits. That is the other half of the real paper.

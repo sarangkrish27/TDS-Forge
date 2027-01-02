@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { attemptOf, isBookmarked, recordAttempt, toggleBookmark } from '../composables/useProgress.js'
+import { attemptScore, formatMarks, scoreQuestion } from '../composables/scoring.js'
 
 const props = defineProps({
   question: { type: Object, required: true },
@@ -13,17 +14,17 @@ const emit = defineEmits(['checked'])
 
 const selected = ref([])
 const checked = ref(false)
-const wasCorrect = ref(false)
 
 const prior = computed(() => attemptOf(props.question.id))
+const priorResult = computed(() => attemptScore(props.question, prior.value))
+const result = computed(() => (checked.value ? scoreQuestion(props.question, selected.value) : null))
 const isMsq = computed(() => props.question.kind === 'msq')
 
 function restoreFromAttempt() {
   const a = attemptOf(props.question.id)
   if (a) {
-    selected.value = [...a.selected]
+    selected.value = [...(a.selected || [])]
     checked.value = true
-    wasCorrect.value = a.correct
   }
 }
 if (props.restore) restoreFromAttempt()
@@ -45,13 +46,9 @@ function toggle(i) {
 
 function check() {
   if (!selected.value.length) return
-  const answer = props.question.answer
-  const correct =
-    selected.value.length === answer.length && answer.every((i) => selected.value.includes(i))
-  wasCorrect.value = correct
   checked.value = true
-  recordAttempt(props.question.id, selected.value, correct)
-  emit('checked', props.question, correct)
+  const scored = recordAttempt(props.question, selected.value)
+  emit('checked', props.question, scored)
 }
 
 function retry() {
@@ -85,8 +82,11 @@ function notePrefix(i) {
       <span class="badge" :class="question.difficulty === 'Medium' ? 'medium' : question.difficulty === 'Easy' ? 'low' : 'high'">
         {{ question.difficulty }}
       </span>
-      <span v-if="!hidePrior && prior && !checked" class="badge" :class="prior.correct ? 'done' : 'missed'">
-        {{ prior.correct ? '✓ Previously correct' : '✗ Previously missed' }}
+      <span v-if="!hidePrior && priorResult && !checked" class="badge"
+        :class="priorResult.correct ? 'done' : priorResult.partial ? 'partial' : 'missed'">
+        <template v-if="priorResult.correct">✓ Previously correct</template>
+        <template v-else-if="priorResult.partial">◐ Previously partial — {{ formatMarks(priorResult.earned) }}/{{ priorResult.max }}</template>
+        <template v-else>✗ Previously missed</template>
       </span>
       <button
         type="button"
@@ -126,9 +126,12 @@ function notePrefix(i) {
       <button v-else-if="!locked" type="button" class="btn secondary" @click="retry">Try again</button>
     </div>
     <div v-if="checked" aria-live="polite">
-      <p class="verdict" :class="wasCorrect ? 'ok' : 'bad'">
-        <template v-if="wasCorrect">✓ Correct — well judged.</template>
-        <template v-else>✗ Not quite — the correct option{{ question.answer.length > 1 ? 's are' : ' is' }} marked ✓ above.</template>
+      <p class="verdict" :class="result.correct ? 'ok' : result.partial ? 'partial' : 'bad'">
+        <template v-if="result.correct">✓ Correct — {{ formatMarks(result.earned) }}/{{ result.max }} — well judged.</template>
+        <template v-else-if="result.partial">◐ Partial marks — {{ formatMarks(result.earned) }}/{{ result.max }}. You picked only correct options but missed {{ result.missed }}; in the exam this still earns partial marks.</template>
+        <template v-else-if="isMsq && result.wrongSelected > 0">✗ 0/{{ result.max }} — a wrong option was selected, so no marks<template v-if="result.correctSelected"> even though {{ result.correctSelected }} correct option{{ result.correctSelected > 1 ? 's were' : ' was' }} picked</template>. One wrong option zeroes the whole MSQ.</template>
+        <template v-else-if="isMsq">✗ 0/{{ result.max }} — no option selected, so no marks. The correct options are marked ✓ above.</template>
+        <template v-else>✗ 0/{{ result.max }} — not quite. The correct option is marked ✓ above.</template>
       </p>
       <div class="explanation">
         <span class="exp-label">Explanation:</span> {{ question.explanation }}
