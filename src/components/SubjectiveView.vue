@@ -5,19 +5,20 @@ import OutputFormat from './OutputFormat.vue'
 import FormattedText from './FormattedText.vue'
 import { subjectiveByTier, TIERS, tierLabel } from '../data/tiers.js'
 import { isBookmarked, progress, subjectiveState, toggleBookmark } from '../composables/useProgress.js'
+import { validateExactCount } from '../composables/validation.js'
 
 const props = defineProps({ initialTier: { type: String, default: '' } })
 
 const DESCS = {
   normal: 'The original 20 tasks in two sets, mirroring the May paper’s short-answer types.',
-  exam: 'May 2026 difficulty with tighter word limits: robust prompt, context cards, audit pairs, one-edit fix, trace deductions.',
+  exam: 'Paper-exact: the nine May short-answer types at May marks, word limits and formats (200/60/400/400/100/120/90/30/30), plus a practice-only delegation brief.',
   hard: 'A step above the paper: conflicting constraints and incomplete data where you must state assumptions explicitly.',
 }
 const INTROS = {
   normal:
     'Twenty tasks in two sets, mirroring the May paper’s short-answer types — write a robust prompt, pick context cards, ask stakeholder questions, design a rubric, audit by probability × impact, fix flawed AI advice in one edit, and read an agent trace. Set 2 uses fresh scenarios, including paired audit and flawed-advice sequences. Write your answer first, inside the word limit, and only then reveal the model answer and grade yourself honestly against the rubric.',
   exam:
-    'Exam-level subjective tasks in the May 2026 types, with tighter word limits and trickier scenarios. Write first, inside the limit, then reveal the model answer and grade yourself against the rubric — decision first, numbered points, explicit exclusions.',
+    'Paper-exact Exam level: the nine May short-answer types in May order, at May marks and May word limits — prompt 200, cards 60, stakeholder 400, rubric 400 (max 60/check), audit 100, choose-3 120 (max 30/claim), one-edit 90, valid statements 30, trace 30 — with May formats (exactly five letters + one uncertainty; letters separated by commas only). These nine are the paper-pattern mock’s subjective section; the delegation brief is practice-only. Normal/Harder limits are practice scaffolding. Write first, inside the limit, then reveal the model answer.',
   hard:
     'Harder than the exam: constraints conflict and data is incomplete, so state your assumptions out loud and show which constraint each decision protects. Write first, then compare with the model answer.',
 }
@@ -61,7 +62,7 @@ function words(text) {
   <TierPicker
     v-if="!tier"
     title="Subjective Practice — choose your level"
-    intro="Three levels of short-answer practice — where 51% of the marks live. Normal practice is the original two sets; Exam level matches the previous-term paper with tighter word limits; Harder than exam adds conflicting constraints and incomplete data."
+    intro="Three levels of short-answer practice — where 51% of the marks live. Normal practice is the original two sets; Exam level is paper-exact (May types, marks, word limits and formats); Harder than exam adds conflicting constraints and incomplete data."
     :tiers="tiers"
     @select="open"
   />
@@ -78,8 +79,10 @@ function words(text) {
         examiner. Write each marking point explicitly: decision in the first line, keywords from
         the question, numbered points, numbers with units, explicit exclusions (“I would NOT…”).
         Implied points earn nothing: if it isn’t written, it isn’t marked. Follow each task’s
-        stated <strong>Required output format</strong> exactly — exact keys, labels, columns and
-        order, no extra sections — because the grader checks format as well as content.
+        stated <strong>Required output format</strong> exactly — exact keys and labels, one item
+        per line, in order, no extra sections — because the grader checks format as well as
+        content. The exam answer box is plain text only: no tables, no formatting — labels and
+        order earn the marks, alignment earns nothing.
       </div>
       <div class="filters">
         <label>{{ tier === 'normal' ? 'Set' : 'Filter' }}
@@ -99,6 +102,8 @@ function words(text) {
         <span class="badge">{{ tier === 'normal' ? 'Set ' + t.set : tierLabel(tier) }} · {{ t.topic }}</span>
         <span class="badge">{{ t.marks }} marks</span>
         <span class="badge">≤ {{ t.wordLimit }} words</span>
+        <span v-if="tier === 'exam' && !t.practiceOnly" class="badge done">Paper-exact · mock Q{{ t.examOrder }}</span>
+        <span v-if="t.practiceOnly" class="badge">Practice only — not in paper mock</span>
         <span v-if="subjectiveState(t.id).selfScore != null" class="badge done">
           ✓ Self-graded {{ subjectiveState(t.id).selfScore }} / {{ t.marks }}
         </span>
@@ -114,6 +119,12 @@ function words(text) {
       </div>
       <h3>{{ t.title }}</h3>
       <p class="prompt-text">{{ t.prompt }}</p>
+      <div v-if="t.pairNote" class="pair-note">
+        <strong>Paired question.</strong> {{ t.pairNote }}
+        <template v-if="t.pairSource">
+          <div class="pair-answer">{{ subjectiveState(t.pairSource).draft || '(Your answer to the previous paired task will appear here once you write it — in the paper mock it is carried forward automatically.)' }}</div>
+        </template>
+      </div>
       <OutputFormat :format="t.outputFormat" />
 
       <label :for="'ans-' + t.id"><strong>Your answer</strong></label>
@@ -126,6 +137,9 @@ function words(text) {
       <div class="word-count" :class="{ over: words(subjectiveState(t.id).draft) > t.wordLimit }">
         {{ words(subjectiveState(t.id).draft) }} / {{ t.wordLimit }} words
         <template v-if="words(subjectiveState(t.id).draft) > t.wordLimit"> — over the limit; cut adjectives and restatement first.</template>
+      </div>
+      <div v-if="validateExactCount(t, subjectiveState(t.id).draft)" class="count-warning" role="alert">
+        {{ validateExactCount(t, subjectiveState(t.id).draft) }}
       </div>
 
       <div class="btn-row left">

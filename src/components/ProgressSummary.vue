@@ -70,7 +70,8 @@ function doReset() {
       Every practice type now has three levels — <strong>Normal practice</strong> (56 MCQ · 24 MSQ ·
       20 subjective), <strong>Exam level</strong> at May 2026 difficulty with close, confusable
       options (30 · 16 · 10), and <strong>Harder than exam</strong> (20 · 12 · 6). Open MCQ, MSQ or
-      Subjective and pick your level; mocks still draw from the Normal bank.
+      Subjective and pick your level. The paper-pattern mock (80 marks, 90 min) draws from the
+      Exam tier in the true May shape; the quick mock still draws from the Normal bank.
     </p>
     <div class="btn-row left" style="margin-top: 1rem">
       <button type="button" class="btn" @click="emit('go', 'notes')">Start with the notes →</button>

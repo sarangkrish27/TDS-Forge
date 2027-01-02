@@ -3,13 +3,14 @@
 //
 // Institute MSQ rule: selecting a subset of the correct options with NO
 // wrong option earns partial marks, proportional to the share picked
-// (2 marks × correct selected ÷ total correct). Selecting any wrong
+// (question marks × correct selected ÷ total correct; most MSQs are
+// 2 marks, the paper-pattern mock's designated MSQ is 3). Selecting any wrong
 // option zeroes the whole question, however many correct ones were also
 // picked. An empty selection earns 0. MCQ is unchanged: 1 mark for the
 // correct option, otherwise 0.
 export function scoreQuestion(question, selected = []) {
   const isMsq = question.kind === 'msq'
-  const max = isMsq ? 2 : 1
+  const max = Number.isFinite(question.marks) ? question.marks : isMsq ? 2 : 1
   const answer = new Set(question.answer || [])
   const picks = [...new Set((selected || []).filter((i) => Number.isInteger(i)))]
   const correctSelected = picks.filter((i) => answer.has(i)).length

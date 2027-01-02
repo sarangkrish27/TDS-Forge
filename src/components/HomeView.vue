@@ -16,9 +16,9 @@ const plan = [
   ['Days 1–2', 'Notes: Web security + AI & agent security. Then every MCQ/MSQ tagged Week 7–8, reading the full explanation even when you answer correctly.'],
   ['Days 3–4', 'Notes: Agents & control, RAG, Prompt/context. Subjective tasks 1, 4, 7 and 10 (prompt, rubric, trace, eval design), written under their word limits.'],
   ['Day 5', 'Notes: Reliability, APIs/auth/deployment, Costs. MCQ/MSQ from Weeks 2–3. Subjective task 2 (context cards).'],
-  ['Day 6', 'Notes: Metrics traps + Audit mindset + Exam technique. Subjective tasks 3, 5 and 6 (stakeholders, audit table, one-edit fix).'],
+  ['Day 6', 'Notes: Metrics traps + Audit mindset + Exam technique. Subjective tasks 3, 5 and 6 (stakeholders, audit budget, one-edit fix).'],
   ['Day 7', 'Notes: Delegation/loops/swarms; skim Dev tooling. Finish Normal practice, then start Exam level MCQ/MSQ where options get close. Subjective tasks 8 and 9.'],
-  ['Day 8', 'Full-length mock: 90 minutes, exam conditions, no feedback until you submit. Then review every explanation and name the trap that caught you.'],
+  ['Day 8', 'Paper-pattern mock: 80 marks in 90 minutes (22 MCQ + 8 MSQ + 9 subjective, Exam tier), no feedback until you submit. Then review every explanation and name the trap that caught you.'],
   ['Day 9', 'Open the Tracker: redo your mistake notebook and weakest topics first, then a Harder-than-exam set if Exam level feels comfortable. Flashcards, then the cheat sheet.'],
   ['Day 10 — 9 Jan', 'Light revision only: flashcards, the one-page cheat sheet, and model answers. Sleep early. In the exam, commit to your answer before doubting it.'],
 ]
@@ -55,7 +55,7 @@ const mindset = [
       <thead><tr><th>Section</th><th>Questions (May)</th><th>Marks</th><th>What it really tests</th></tr></thead>
       <tbody>
         <tr><td>MCQ</td><td>Q2–Q23 (22 questions)</td><td>22</td><td>One best decision in a new scenario; the distractors are plausible wrong actions, not silly ones.</td></tr>
-        <tr><td>MSQ</td><td>Q24–Q31 (8 questions)</td><td>17</td><td>Selecting <em>all</em> valid statements — a correct-only subset earns partial marks, but one wrong option zeroes the question.</td></tr>
+        <tr><td>MSQ</td><td>Q24–Q31 (8 questions)</td><td>17</td><td>Selecting <em>all</em> valid statements (5, 6 or 8 options; one question worth 3 marks) — a correct-only subset earns partial marks, but one wrong option zeroes the question.</td></tr>
         <tr><td>Short answer</td><td>Q32–Q40 (9 questions)</td><td>41</td><td>Judgment under constraints: write a prompt, pick context, ask stakeholders, design a rubric, audit by probability × impact. AI-graded against a rubric — implied points earn nothing.</td></tr>
       </tbody>
     </table>

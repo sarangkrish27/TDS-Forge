@@ -9,7 +9,8 @@ defineProps({ format: { type: String, required: true } })
     <strong class="output-format-label">Required output format</strong>
     <FormattedText :text="format" mono />
     <p class="output-format-note">
-      Follow it exactly — same labels, keys, columns and order, no extra sections. The AI grader
+      Follow it exactly — same labels, keys and order, no extra sections. Type it exactly as
+      shown: the exam answer box is plain text only, with no tables or formatting. The AI grader
       checks format as well as content.
     </p>
   </div>

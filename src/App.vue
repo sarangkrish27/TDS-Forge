@@ -45,7 +45,7 @@ function toggleTheme() {
   <AppHeader :view="view" :theme="theme" @go="go" @toggle-theme="toggleTheme" />
   <main class="wrap">
     <div v-if="pendingNav" class="card callout" role="alert">
-      <strong>Leave the full mock?</strong> A full-length mock is in progress. Leaving now discards
+      <strong>Leave the paper-pattern mock?</strong> A paper-pattern mock is in progress. Leaving now discards
       this attempt — nothing will be scored.
       <div class="btn-row left" style="margin-top: 0.6rem">
         <button type="button" class="btn danger" @click="confirmLeaveMock">Yes, leave and discard</button>

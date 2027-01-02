@@ -25,7 +25,8 @@ export const mcqExam = [
   },
   {
     id: 'mcq-exam-02', kind: 'mcq', tier: 'exam', topic: 'Metrics traps', week: 'Transfer', difficulty: 'Exam level',
-    scenario: 'Yesterday an API failed 100 of 1,000 requests. Today it failed 200 of 10,000 requests, and every failure creates a manual refund review for the support team. Which interpretation is justified?',
+    scenario: 'Read the data table. Every failure creates a manual refund review for the support team. Which interpretation is justified?',
+    dataTable: 'Day        Requests   Failures\nYesterday     1,000        100\nToday        10,000        200',
     options: [
       'Reliability worsened, because twice as many users hit a failure today as yesterday overall',
       'Support load must have fallen because the failure rate fell, so review staffing can be cut',
@@ -443,7 +444,8 @@ export const mcqExam = [
   },
   {
     id: 'mcq-exam-24', kind: 'mcq', tier: 'exam', topic: 'A/B test design', week: 'Transfer', difficulty: 'Exam level',
-    scenario: 'A randomised test with large samples: conversion 10% → 11% on the variant; support-ticket rate 2% → 3.5%. Management’s rule: ticket rate must be no more than 1.0 percentage point above control. Decision?',
+    scenario: 'A randomised test with large samples gives the data table below. Management’s rule: ticket rate must be no more than 1.0 percentage point above control. Decision?',
+    dataTable: 'Group     Conversion   Ticket rate\nControl        10%           2%\nVariant        11%         3.5%',
     options: [
       'Ship it: conversion is up 10% relative, and the ticket rise is only 1.5% in absolute terms',
       'Do not ship yet: conversion gained 1 point, but tickets rose 1.5 points, breaching the guardrail',
@@ -557,7 +559,8 @@ export const mcqExam = [
   },
   {
     id: 'mcq-exam-30', kind: 'mcq', tier: 'exam', topic: 'Audit mindset', week: 'Transfer', difficulty: 'Exam level',
-    scenario: 'You can audit one claim first. A: 10% chance wrong, ₹1 crore impact, irreversible data leak. B: 60% wrong, ₹10 lakh, reversible. C: 90% wrong, ₹1 lakh, reversible. D: 30% wrong, ₹20 lakh, reversible. Which first?',
+    scenario: 'You can audit one claim first. Read the data table — which claim first?',
+    dataTable: 'Claim  P(wrong)   Impact       Reversible?\nA         10%    ₹1 crore     No (data leak)\nB         60%    ₹10 lakh     Yes\nC         90%     ₹1 lakh     Yes\nD         30%    ₹20 lakh     Yes',
     options: [
       'Audit A first: expected loss is highest and a leak cannot be undone after release',
       'Audit B first: the probability of being wrong is high and the impact is still material',

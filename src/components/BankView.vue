@@ -74,7 +74,7 @@ const introText = computed(
     <div v-if="kind === 'msq'" class="callout">
       <strong>MSQ partial marking:</strong> pick only options you’re sure of — one wrong option
       zeroes the question, while missing a correct one only loses its share. A correct-only
-      subset earns partial marks (2 of 3 correct = 1.33/2); never guess an extra option.
+      subset earns partial marks (2 of 3 correct = 1.33/2; on a 3-mark question the share scales with its marks); never guess an extra option.
     </div>
     <p><strong>{{ attempted }} / {{ questions.length }} attempted · {{ correctCount }} correct<template v-if="kind === 'msq'"> · {{ partialCount }} partial</template></strong></p>
     <div class="filters">

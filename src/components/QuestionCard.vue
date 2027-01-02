@@ -79,6 +79,7 @@ function notePrefix(i) {
     <div class="meta">
       <span class="badge">Q{{ index + 1 }} · {{ question.topic }}</span>
       <span class="badge">{{ question.week }}</span>
+      <span class="badge">{{ scoreQuestion(question, []).max }} mark{{ scoreQuestion(question, []).max > 1 ? 's' : '' }}{{ isMsq ? ' · ' + question.options.length + ' options' : '' }}</span>
       <span class="badge" :class="question.difficulty === 'Medium' ? 'medium' : question.difficulty === 'Easy' ? 'low' : 'high'">
         {{ question.difficulty }}
       </span>
@@ -100,6 +101,7 @@ function notePrefix(i) {
     </div>
     <fieldset>
       <legend>{{ question.scenario }}</legend>
+      <pre v-if="question.dataTable" class="data-table">{{ question.dataTable }}</pre>
       <label
         v-for="(opt, i) in question.options"
         :key="i"

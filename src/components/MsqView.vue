@@ -13,14 +13,14 @@ const props = defineProps({
 
 const DESCS = {
   normal: 'The original 24 select-all-valid questions. A correct-only subset earns partial marks; one wrong option zeroes the question.',
-  exam: 'May 2026 difficulty: statements are mostly true with one subtle flaw — a wrong denominator, an absolute word, a reversed cause.',
+  exam: 'May 2026 difficulty and shape: 5, 6 and 8 options, one 3-mark question; statements are mostly true with one subtle flaw.',
   hard: 'A step above the paper: interacting constraints where each statement must be checked against every condition in the stem.',
 }
 const INTROS = {
   normal:
     'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected — under-selecting costs only that option’s share, over-selecting a wrong option costs everything.',
   exam:
-    'Exam-level MSQ in the May 2026 style: most statements sound true, so hunt the one flaw in each — wrong denominator, “always/never”, correct fact with a wrong conclusion. The number of correct statements varies.',
+    'Exam-level MSQ in the May 2026 style and shape — 5, 6 or 8 options, mostly 2 marks with one 3-mark 8-option question (the one used in the paper-pattern mock). Most statements sound true, so hunt the one flaw in each — wrong denominator, “always/never”, correct fact with a wrong conclusion. The number of correct statements varies.',
   hard:
     'Harder than the exam: statements interact with capacity, guardrail and irreversibility constraints at once. Verify each statement against the stem’s numbers before selecting it.',
 }

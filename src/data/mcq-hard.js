@@ -119,7 +119,8 @@ export const mcqHard = [
   },
   {
     id: 'mcq-hard-07', kind: 'mcq', tier: 'hard', topic: 'Costs', week: 'Week 3', difficulty: 'Harder than exam',
-    scenario: '10,000 requests/day. Big model: ₹4/request, 98% task success. Small model: ₹0.50/request, 90% success; failures retry on the big model. Latency limit rules out two big-model calls. Which routing is cheapest per successful task?',
+    scenario: '10,000 requests/day; failures on the small model retry on the big model. Latency limit rules out two big-model calls. Read the data table — which routing is cheapest per successful task?',
+    dataTable: 'Model    Cost/request   Task success\nBig            ₹4.00           98%\nSmall          ₹0.50           90%',
     options: [
       'All big model: ₹4.00 per request at 98% success is the quality-safe baseline to beat',
       'All small model with no retry: ₹0.50 per request, accepting 90% success as final',
@@ -138,7 +139,8 @@ export const mcqHard = [
   },
   {
     id: 'mcq-hard-08', kind: 'mcq', tier: 'hard', topic: 'A/B test design', week: 'Transfer', difficulty: 'Harder than exam',
-    scenario: 'Branches chose their own onboarding variant (not randomised). Variant branches: conversion 12% (600/5,000), ticket rate 3.0%. Control branches: conversion 10% (500/5,000), tickets 2.2%. Rule: tickets ≤1.0 point above control; expand only on trustworthy evidence. Best decision?',
+    scenario: 'Branches chose their own onboarding variant (not randomised). Read the data table. Rule: tickets ≤1.0 point above control; expand only on trustworthy evidence. Best decision?',
+    dataTable: 'Branches   Conversion      Ticket rate\nVariant    600/5,000 (12%)      3.0%\nControl    500/5,000 (10%)      2.2%',
     options: [
       'Expand the variant to all branches now: conversion up 2 points, tickets up only 0.8 points, within the rule',
       'Expand the variant to half the remaining branches now, and randomise only the other half',
@@ -176,7 +178,8 @@ export const mcqHard = [
   },
   {
     id: 'mcq-hard-10', kind: 'mcq', tier: 'hard', topic: 'Canary & feature flags', week: 'Week 2', difficulty: 'Harder than exam',
-    scenario: 'A canary shows overall conversion up 10% → 11%. Segmented: new users (80% of canary traffic vs 20% of control) convert at 12% on both versions; returning users convert 8% → 7%. Error rate is flat. Expand the canary?',
+    scenario: 'A canary shows overall conversion up 10% → 11%, with error rate flat. Read the segmented data table. Expand the canary?',
+    dataTable: 'Segment     Share: control/canary   Conv. control → canary\nNew users            20% / 80%              12% → 12%\nReturning            80% / 20%               8% → 7%',
     options: [
       'Hold: the gain is traffic-mix, not the release — returning users actually got worse',
       'Expand to new users only, since they convert at 12% and dominate canary traffic',

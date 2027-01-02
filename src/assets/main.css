@@ -162,7 +162,7 @@ textarea.answer{width:100%;min-height:175px;border:1.5px solid var(--border-stro
 .output-format{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:.9rem 1.05rem;margin:.85rem 0 1rem}
 .output-format-label{display:block;color:var(--accent-ink);font-weight:850;margin-bottom:.55rem}
 .output-format-note{margin:.65rem 0 0;font-size:.88rem;color:var(--muted)}
-/* formatted templates: indented JSON, real tables, preserved line breaks */
+/* formatted templates: literal plain text — indented JSON, preserved line breaks */
 .fmt{color:var(--ink)}
 .fmt-text{white-space:pre-wrap;overflow-wrap:break-word;line-height:1.65}
 .fmt>*+*{margin-top:.55rem}
@@ -170,24 +170,8 @@ textarea.answer{width:100%;min-height:175px;border:1.5px solid var(--border-stro
 .fmt-code{margin:0;padding:.7rem .85rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;
 white-space:pre-wrap;overflow-wrap:break-word;overflow-x:auto;tab-size:2;
 font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.65;color:var(--ink)}
-.fmt-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);
-border:1px solid var(--border-strong);border-radius:10px}
-.fmt-table{border-collapse:collapse;width:100%;min-width:600px;font-size:.92rem;line-height:1.5}
-.fmt-mono .fmt-table{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem}
-.fmt-table th{background:var(--lav);color:var(--ink);font-weight:800;text-align:left;
-padding:.5rem .65rem;border-bottom:2px solid var(--border-strong);white-space:nowrap}
-.fmt-table td{padding:.5rem .65rem;border-top:1px solid var(--border);vertical-align:top}
-.fmt-table tbody tr:first-child td{border-top:none}
-.fmt-table td:first-child{font-weight:650;min-width:9.5rem}
 @media(max-width:760px){
 .fmt-mono .fmt-text,.fmt-code{font-size:.84rem}
-/* format tables keep real columns on phones (scroll inside the block);
-   undo the global stacked-table treatment above */
-.fmt-table{display:table;min-width:540px}
-.fmt-table thead{display:table-header-group}
-.fmt-table tbody{display:table-row-group}
-.fmt-table tr{display:table-row;border:none;border-radius:0;margin:0;padding:0;background:none}
-.fmt-table th,.fmt-table td{display:table-cell;width:auto}
 .output-format{padding:.85rem .8rem}
 .model-answer{padding:.9rem .85rem}
 }
@@ -250,3 +234,20 @@ padding:1.4rem 1.5rem;box-shadow:var(--shadow-sm);color:var(--ink);min-height:48
 .tier-card .bar>span{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:999px;transition:width .4s}
 .tier-progress{font-weight:700;font-size:.92rem}
 .tier-cta{font-weight:800;color:var(--accent-ink);margin-top:.2rem}
+
+/* plain-text data tables inside question stems (May-style) */
+.data-table{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.75rem .9rem;margin:0 0 .9rem;overflow-x:auto;white-space:pre;color:var(--ink)}
+@media(max-width:640px){.data-table{font-size:.72rem;padding:.6rem .65rem}}
+.count-warning{color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:12px;padding:.6rem .85rem;margin-top:.5rem;font-weight:650;font-size:.92rem}
+.pair-note{border:1px solid var(--border-strong);background:var(--surface2);border-radius:12px;padding:.7rem .9rem;margin:.7rem 0;font-size:.94rem}
+.pair-answer{white-space:pre-wrap;overflow-wrap:break-word;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface);padding:.75rem .9rem;margin-top:.5rem}
+
+/* Gemini AI grading panel (paper-pattern mock review) */
+.ai-panel{border:1px solid var(--border-strong);background:var(--surface2);border-radius:16px;padding:1rem 1.15rem;margin:1rem 0}
+.ai-panel h3{margin-top:0}
+.ai-rubric{list-style:none;margin:.6rem 0 0;padding:0}
+.ai-rubric li{display:flex;gap:.65rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid var(--border)}
+.ai-rubric li:first-child{border-top:none}
+.ai-rubric .badge{flex:0 0 auto;margin-top:.1rem}
+.ai-evidence{display:block;color:var(--muted);font-size:.9rem;margin-top:.15rem;overflow-wrap:break-word}
+@media(max-width:640px){.ai-panel{padding:.85rem .9rem}}

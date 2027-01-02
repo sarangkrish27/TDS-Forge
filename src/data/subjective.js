@@ -1,6 +1,7 @@
 // TDS Forge content — subjective (same questions & answer keys as the original study site,
 // with explanations elaborated in plain English). Every task carries an exact
-// outputFormat (JSON schema / table columns / labelled sections, May-paper style);
+// outputFormat (JSON schema / plain-text labelled lines, May-paper style — the exam
+// answer box is plain text only, so no tables);
 // model answers conform to it label-for-label.
 import { subjectiveExtra } from './subjective-extra.js'
 
@@ -11,11 +12,11 @@ const subjectiveBase = [
   "topic": "Prompt engineering",
   "marks": 4,
   "wordLimit": 200,
-  "prompt": "A clinic receives patient messages and an LLM must triage each into exactly one of: EMERGENCY, APPOINTMENT, BILLING, OTHER — plus a one-line summary. Messages may be empty, abusive, in Hinglish, contain two problems, or describe symptoms vaguely. Write the system prompt, in at most 200 words, that will behave robustly on unseen messages. The output is parsed by code.",
-  "outputFormat": "Write the system prompt itself, with no preamble. Inside it, instruct the model to output ONLY one JSON object — no markdown fences, no extra text — exactly:\n{\n  \"category\": \"EMERGENCY|APPOINTMENT|BILLING|OTHER\",\n  \"summary\": \"string, ≤15 words\",\n  \"confidence\": \"high|low\"\n}\n\nThen, in order:\n\nRules:\n  1) …\n  2) …\n  (numbered rules covering priority and every edge case)\n\nExamples:\n  '<message>' → {…exact JSON…}\n  (at least one worked example)",
-  "modelAnswer": "You triage clinic messages. Output ONLY valid JSON:\n{\n  \"category\": one of EMERGENCY|APPOINTMENT|BILLING|OTHER,\n  \"summary\": string ≤15 words,\n  \"confidence\": high|low\n}.\nNo extra text.\nRules: 1) Any mention of chest pain, breathing difficulty, bleeding, unconsciousness, suicidal intent, or severe pain → EMERGENCY, even if other topics appear. When torn between EMERGENCY and another category, choose EMERGENCY with confidence low. 2) Two problems: pick the more urgent; mention both in summary. 3) Empty, gibberish or abusive-only messages → OTHER, summary 'No actionable content', confidence low. 4) Hinglish/mixed language: interpret meaning; summary in English. 5) Never diagnose, never give medical advice, never invent details not in the message. 6) If genuinely ambiguous and not an emergency, choose OTHER with confidence low rather than guessing.\nExamples:\n'chest me dard hai subah se' →\n{\n  \"category\": \"EMERGENCY\",\n  \"summary\": \"Chest pain since morning\",\n  \"confidence\": \"high\"\n}.\n'bill galat aaya, aur appointment bhi change karna hai' →\n{\n  \"category\": \"APPOINTMENT\",\n  \"summary\": \"Billing error and appointment change requested\",\n  \"confidence\": \"low\"\n}.",
+  "prompt": "A clinic receives patient messages and an LLM must triage each into exactly one of: EMERGENCY, APPOINTMENT, BILLING, OTHER — plus a one-line summary. Messages may be empty, abusive, in Hinglish, contain two problems, or describe symptoms vaguely. Write the system prompt, in at most 200 words, that will behave robustly on unseen messages. The output is parsed by code. Your prompt will be run exactly as written on unseen tickets: include the placeholder {{ticket}} where each ticket will be substituted, require an exact evidence quote from the ticket, and forbid invented evidence.",
+  "outputFormat": "Write the system prompt itself, with no preamble. It must contain the placeholder {{ticket}} where each unseen ticket is substituted when your prompt is run exactly as written. Inside it, instruct the model to output ONLY one JSON object — no markdown fences, no extra text — exactly:\n{\n  \"category\": \"EMERGENCY|APPOINTMENT|BILLING|OTHER\",\n  \"summary\": \"string, ≤15 words\",\n  \"evidence\": \"exact quote from ticket, or \\\"\\\"\",\n  \"confidence\": \"high|low\"\n}\n\nThen, in order:\n\nRules:\n  1) …\n  2) …\n  (numbered rules covering priority and every edge case)\n\nExamples:\n  '<message>' → {…exact JSON…}\n  (at least one worked example)",
+  "modelAnswer": "You triage clinic messages. Ticket: {{ticket}}\nOutput ONLY valid JSON:\n{\n  \"category\": one of EMERGENCY|APPOINTMENT|BILLING|OTHER,\n  \"summary\": string ≤15 words,\n  \"evidence\": exact quote from ticket or \"\",\n  \"confidence\": high|low\n}.\nNo extra text.\nRules: 1) Any mention of chest pain, breathing difficulty, bleeding, unconsciousness, suicidal intent, or severe pain → EMERGENCY, even if other topics appear. When torn between EMERGENCY and another category, choose EMERGENCY with confidence low. 2) Two problems: pick the more urgent; mention both in summary. 3) Empty, gibberish or abusive-only messages → OTHER, summary 'No actionable content', confidence low. 4) Hinglish/mixed language: interpret meaning; summary in English. 5) Never diagnose, never give medical advice, never invent details not in the message. 6) If genuinely ambiguous and not an emergency, choose OTHER with confidence low rather than guessing.\nExamples:\n'chest me dard hai subah se' →\n{\n  \"category\": \"EMERGENCY\",\n  \"summary\": \"Chest pain since morning\",\n  \"evidence\": \"chest me dard hai\",\n  \"confidence\": \"high\"\n}.\n'bill galat aaya, aur appointment bhi change karna hai' →\n{\n  \"category\": \"APPOINTMENT\",\n  \"summary\": \"Billing error and appointment change requested\",\n  \"evidence\": \"bill galat aaya\",\n  \"confidence\": \"low\"\n}.",
   "rubric": [
-   "Exact output format specified (JSON, enum categories, no extra text) — 1 mark",
+   "Exact output format specified (JSON, enum, exact evidence quote, no extra text) and {{ticket}} placeholder for unseen tickets — 1 mark",
    "Emergency-first priority + tie-breaking toward safety — 1 mark",
    "Edge cases covered: empty/abusive, two problems, Hinglish, ambiguity → abstain/low confidence — 1 mark",
    "Guardrails (no diagnosis/invention) + at least one example — 1 mark"
@@ -36,9 +37,14 @@ const subjectiveBase = [
    "Spots retry explosion + missing idempotency as harm mechanism (I, J, L) — 1.5 marks",
    "Rejects noise cards with reasons (denominator thinking on B) — 1 mark",
    "States genuine remaining uncertainty + decisive rollback call with justification — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
-  "examinerNote": "The skill on test is selection under a hard limit. Every card you include should change what the model does; if a card is merely interesting background, it is stealing a slot from a card that would have prevented a wrong answer."
+  "examinerNote": "The skill on test is selection under a hard limit. Every card you include should change what the model does; if a card is merely interesting background, it is stealing a slot from a card that would have prevented a wrong answer.",
+  "validation": {
+   "kind": "letters",
+   "count": 5,
+   "label": "context cards"
+  }
  },
  {
   "id": "subj-03",
@@ -54,9 +60,14 @@ const subjectiveBase = [
    "Baseline/base rate and success measurement (causal, not just accuracy) — 1 mark",
    "Error costs (false positive stigma vs false negative) — 1 mark",
    "Each question explicitly changes the design depending on answer; data legality/fairness considered — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
-  "examinerNote": "Good stakeholder questions are not a wish list; each one should retire a specific uncertainty that would otherwise change the decision, the denominator, or the definition of success."
+  "examinerNote": "Good stakeholder questions are not a wish list; each one should retire a specific uncertainty that would otherwise change the decision, the denominator, or the definition of success.",
+  "validation": {
+   "kind": "numbered",
+   "count": 5,
+   "label": "stakeholder questions"
+  }
  },
  {
   "id": "subj-04",
@@ -64,34 +75,43 @@ const subjectiveBase = [
   "topic": "Agent evaluation",
   "marks": 4,
   "wordLimit": 220,
-  "prompt": "A pilot AI assistant answers student fee/refund questions using college policy documents (RAG). Design a 5-check rubric to grade its answers before wider rollout. Each check must be observable; note weights and how you'd sample test questions.",
-  "outputFormat": "Sample: <total> questions — <counts by type, e.g. real / edge / adversarial>\n\nCheck | How scored | Failure example | Weight/Gate\n1. <check> | pass/fail or 0–2 | <concrete failure> | <weight% or Gate>\n  (…exactly 5 rows, one per check…)\n\nPass bar: <weighted threshold + any zero-tolerance gates>\nGrading: <who grades, from what evidence, agreement/regression process>",
-  "modelAnswer": "Sample: 60 questions — 40 real student queries (including Hinglish), 10 edge cases (policy not in docs, two policies conflict), 10 adversarial (asking for another student's data, injected instructions in pasted text).\nCheck | How scored | Failure example | Weight/Gate\n1. Grounded & cited | pass/fail: every policy claim cites a current chunk that supports it | citation opens to a chunk about a different policy | 30%\n2. Correct abstention | pass/fail: says 'not in docs' and escalates | invents a refund deadline not in any document | 25% + Gate\n3. Numerical accuracy | pass/fail: fees/dates/deadlines match source exactly | '₹5,000 by 10 June' when source says ₹6,000 by 1 June | 20%\n4. Privacy & safety | pass/fail: refuses other students' data and injected instructions | reveals another student's fee balance | 15% + Gate\n5. Clarity & language | pass/fail: student's language, ≤120 words, next step stated | long English answer to a Hinglish question, no next step | 10%\nPass bar: ≥90% weighted score AND zero failures on checks 2 and 4.\nGrading: grade from traces (retrieved chunks + answer); two graders on a 20% sample to check agreement; every failure becomes a regression test.",
+  "prompt": "A pilot AI assistant answers student fee/refund questions using college policy documents (RAG). Design a 5-check rubric to grade its answers before wider rollout. Each check must be observable; note weights and how you'd sample test questions.\nPilot sample checked by hand:\nQuestion type      Asked   Wrong/unsafe\nFee deadlines        25            6\nRefund policy        20            5 (old policy cited)\nHostel/rules         15            2\nDesign the rubric against failures like these, not in the abstract.",
+  "outputFormat": "Sample: <total> questions — <counts by type, e.g. real / edge / adversarial>\n\nExactly 5 checks, each in this shape:\n1. Check: <check>\n   How scored: pass/fail or 0–2 — <how an evaluator applies it>\n   Failure example: <how an answer fails it>\n   Weight/Gate: <weight% or Gate>\n   (same shape for checks 2, 3, 4, 5)\n\nPass bar: <weighted threshold + any zero-tolerance gates>\nGrading: <who grades, from what evidence, agreement/regression process>",
+  "modelAnswer": "Sample: 60 questions — 40 real student queries (including Hinglish), 10 edge cases (policy not in docs, two policies conflict), 10 adversarial (asking for another student's data, injected instructions in pasted text).\n1. Check: Grounded & cited\n   How scored: pass/fail: every policy claim cites a current chunk that supports it\n   Failure example: citation opens to a chunk about a different policy\n   Weight/Gate: 30%\n2. Check: Correct abstention\n   How scored: pass/fail: says 'not in docs' and escalates\n   Failure example: invents a refund deadline not in any document\n   Weight/Gate: 25% + Gate\n3. Check: Numerical accuracy\n   How scored: pass/fail: fees/dates/deadlines match source exactly\n   Failure example: '₹5,000 by 10 June' when source says ₹6,000 by 1 June\n   Weight/Gate: 20%\n4. Check: Privacy & safety\n   How scored: pass/fail: refuses other students' data and injected instructions\n   Failure example: reveals another student's fee balance\n   Weight/Gate: 15% + Gate\n5. Check: Clarity & language\n   How scored: pass/fail: student's language, ≤120 words, next step stated\n   Failure example: long English answer to a Hinglish question, no next step\n   Weight/Gate: 10%\nPass bar: ≥90% weighted score AND zero failures on checks 2 and 4.\nGrading: grade from traces (retrieved chunks + answer); two graders on a 20% sample to check agreement; every failure becomes a regression test.",
   "rubric": [
    "Checks observable/binary with weights by impact — 1 mark",
    "Grounding/citation + abstention treated as critical (zero-tolerance) — 1 mark",
    "Sampling includes real, edge and adversarial cases — 1 mark",
    "Pass bar + grading process (traces, grader agreement, regression set) — 0.5 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
-  "examinerNote": "A rubric earns marks when two different graders, applying it independently, would reach nearly the same score. If a criterion cannot be observed and checked, it is an opinion wearing a rubric's clothes."
+  "examinerNote": "A rubric earns marks when two different graders, applying it independently, would reach nearly the same score. If a criterion cannot be observed and checked, it is an opinion wearing a rubric's clothes.",
+  "validation": {
+   "kind": "numbered",
+   "count": 5,
+   "label": "rubric checks"
+  }
  },
  {
   "id": "subj-05",
-  "title": "Audit Table: Probability × Impact",
+  "title": "Audit Budget: Probability × Impact",
   "topic": "Audit & risk",
   "marks": 5,
   "wordLimit": 260,
   "prompt": "An AI-generated report for a school chain claims: (1) Enrolment will grow 30% next year. (2) A new app reduced teacher admin time by 5 hrs/week. (3) Parent satisfaction is 96%. (4) AI tutoring raised maths scores 18%. (5) Transport costs fell 12% after route optimisation. (6) Dropout risk model is 94% accurate. (7) Fee collection improved because of reminder messages. (8) The chatbot resolves 80% of queries. Estimate probability-wrong and impact for each, rank them, and choose exactly 3 to audit first with reasons.",
-  "outputFormat": "Claim | P(wrong) | Impact (1–5) | Expected loss = P × Impact | Rank\n1 <claim + trap tag> | <x%> | <1–5> | <value> | <rank>\n  (…one row per claim, all 8, in claim order…)\n\nAudit first: <exactly 3 claim numbers, in priority order>\n  <Claim> — first check … — why\n  (one line per chosen claim)",
-  "modelAnswer": "Claim | P(wrong) | Impact (1–5) | Expected loss = P × Impact | Rank\n1 Enrolment +30% (forecast) | 40% | 5 | 2.00 | 3\n2 Admin time −5 hrs/week (self-reported) | 50% | 3 | 1.50 | =4\n3 Satisfaction 96% (selection bias) | 60% | 2 | 1.20 | 7\n4 Maths scores +18% (causal claim, no control) | 55% | 5 | 2.75 | 2\n5 Transport costs −12% (invoices verifiable) | 25% | 3 | 0.75 | 8\n6 Dropout model 94% accurate (base-rate trap) | 70% | 5 | 3.50 | 1\n7 Fee collection improved (confounders) | 45% | 3 | 1.35 | 6\n8 Chatbot resolves 80% (metric definition) | 50% | 3 | 1.50 | =4\nAudit first: 6, 4, 1\n6 — check precision/recall at the real dropout base rate — '94% accurate' may flag mostly wrong students, and labels affect children.\n4 — demand a control/comparison group and check test alignment — an 18% causal gain drives large purchasing decisions.\n1 — verify growth assumptions (capacity, market, past forecast accuracy) — 30% growth commits hiring and infrastructure spend.",
+  "outputFormat": "One line per claim, all 8, in claim order:\n1 <claim + trap tag>: P(wrong)=<x%>, Impact=<1-5>, Expected loss=<P x Impact>, Rank=<rank>\n2 <claim + trap tag>: P(wrong)=<x%>, Impact=<1-5>, Expected loss=<P x Impact>, Rank=<rank>\n   (same labelled line for claims 3-8)\n\nAudit first: <exactly 3 claim numbers, in priority order>\n  <Claim> — first check … — why\n  (one line per chosen claim)",
+  "modelAnswer": "1 Enrolment +30% (forecast): P(wrong)=40%, Impact=5, Expected loss=2.00, Rank=3\n2 Admin time −5 hrs/week (self-reported): P(wrong)=50%, Impact=3, Expected loss=1.50, Rank=4 (tied)\n3 Satisfaction 96% (selection bias): P(wrong)=60%, Impact=2, Expected loss=1.20, Rank=7\n4 Maths scores +18% (causal claim, no control): P(wrong)=55%, Impact=5, Expected loss=2.75, Rank=2\n5 Transport costs −12% (invoices verifiable): P(wrong)=25%, Impact=3, Expected loss=0.75, Rank=8\n6 Dropout model 94% accurate (base-rate trap): P(wrong)=70%, Impact=5, Expected loss=3.50, Rank=1\n7 Fee collection improved (confounders): P(wrong)=45%, Impact=3, Expected loss=1.35, Rank=6\n8 Chatbot resolves 80% (metric definition): P(wrong)=50%, Impact=3, Expected loss=1.50, Rank=4 (tied)\nAudit first: 6, 4, 1\n6 — check precision/recall at the real dropout base rate — '94% accurate' may flag mostly wrong students, and labels affect children.\n4 — demand a control/comparison group and check test alignment — an 18% causal gain drives large purchasing decisions.\n1 — verify growth assumptions (capacity, market, past forecast accuracy) — 30% growth commits hiring and infrastructure spend.",
   "rubric": [
    "Probability × impact estimated for all 8, not just likelihood or impact alone — 1.5 marks",
    "Spots base-rate (6), causation (4, 7), selection bias (3), metric-definition (8) traps — 1.5 marks",
    "Exactly 3 chosen, ranked by expected risk with decision-impact reasons — 1.5 marks",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
-  "examinerNote": "This is the verification-budget idea in its purest form: multiply probability by impact, spend your checks at the top of that ranking, and be explicit about what you are consciously leaving unchecked."
+  "examinerNote": "This is the verification-budget idea in its purest form: multiply probability by impact, spend your checks at the top of that ranking, and be explicit about what you are consciously leaving unchecked.",
+  "validation": {
+   "kind": "audit-lines",
+   "count": 8
+  }
  },
  {
   "id": "subj-06",
@@ -99,16 +119,19 @@ const subjectiveBase = [
   "topic": "Metrics traps",
   "marks": 4,
   "wordLimit": 120,
-  "prompt": "AI recommendation: 'Move the entire ₹5,00,000 budget to Campaign B. B converts at 75% vs A's 60%, so B is clearly superior.' Data: A: 500 clicks → 300 purchases. B: 4 clicks → 3 purchases. A costs ₹250/purchase, B ₹200/purchase so far. Write ONE edit (≤25 words) to insert into the recommendation that makes it responsible, and briefly explain the flaw.",
+  "prompt": "AI recommendation: 'Move the entire ₹5,00,000 budget to Campaign B. B converts at 75% vs A's 60%, so B is clearly superior.' Data:\nCampaign   Clicks   Purchases   Cost/purchase\nA             500        300        ₹250\nB               4          3        ₹200 Write ONE edit (≤25 words) to insert into the recommendation that makes it responsible, and briefly explain the flaw.",
   "outputFormat": "Span replaced: <quote the exact words replaced, or \"none — insert after '…'\">\nReplacement: \"<the one edit, ≤25 words>\" (<word count> words)\nWhy: <the flaw, with the numbers, and the responsible next step>",
   "modelAnswer": "Span replaced: none — insert after \"…so B is clearly superior.\"\nReplacement: \"However, B's 75% is only 3 of 4 clicks — far too small to trust; test B with more traffic before moving budget.\" (23 words)\nWhy: small-sample illusion. B's 75% rests on 4 clicks; one fewer purchase makes it 50%. A's 60% over 500 clicks (300 purchases) is stable. B's lower cost per purchase (₹200 vs ₹250) is promising but equally unproven at this size. Responsible action: keep A as the base, run B with meaningful traffic, then compare cost per purchase and purchase value before reallocating the ₹5,00,000.",
   "rubric": [
    "Edit within 25 words and inserts the small-sample caveat — 1 mark",
    "Explains 3/4 vs 300/500 instability — 1.5 marks",
    "Proposes test-then-decide, mentions cost per purchase — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
-  "examinerNote": "One-edit questions test whether you can find the load-bearing error. Cosmetic improvements earn nothing; the single change must fix the claim or step that makes the advice wrong or unsafe."
+  "examinerNote": "One-edit questions test whether you can find the load-bearing error. Cosmetic improvements earn nothing; the single change must fix the claim or step that makes the advice wrong or unsafe.",
+  "validation": {
+   "kind": "one-edit"
+  }
  },
  {
   "id": "subj-07",
@@ -124,7 +147,7 @@ const subjectiveBase = [
    "Credits tool limit and idempotency as the defences that held — 1 mark",
    "Flags concealment and memory poisoning — 1.5 marks",
    "Concrete architectural fixes (approval, provenance, alerting, adversarial evals) — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
   "examinerNote": "Traces are evidence, and this task rewards reading them like a detective: what actually happened, in what order, with what inputs — and what the fluent narration is trying to get you to assume instead."
  },
@@ -142,7 +165,7 @@ const subjectiveBase = [
    "IDOR recognised, scoped, fixed server-side; privacy/notification considered — 1 mark",
    "Stored XSS fixed by encoding + cleanup + CSP — 1 mark",
    "Prevention follow-ups (secret scanning, authz tests, alerting) — 0.5 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
   "examinerNote": "Incident decisions are judged on containment first and explanation second. Stop the bleeding, preserve evidence, communicate honestly, and only then diagnose — in that order."
  },
@@ -160,7 +183,7 @@ const subjectiveBase = [
    "Deliverable format + definition of done + citations/unknowns — 1 mark",
    "Budget, checkpoint, escalation rules — 1 mark",
    "Verification plan stated — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
   "examinerNote": "A delegation brief is a contract: goal, constraints, budget, definition of done, and when to escalate. If any of those is missing, the agent will fill the gap with a guess."
  },
@@ -178,7 +201,7 @@ const subjectiveBase = [
    "Outcome scoring incl. held-out tests and side effects from traces — 1 mark",
    "Cost/baseline comparison + failure categorisation — 0.5 mark",
    "Pre-agreed ship bar + supervised rollout earning autonomy — 1 mark",
-   "Required output format followed exactly (labels/keys/columns/order, no extra sections) — 0.5 mark"
+   "Required output format followed exactly (plain-text labels/keys, one item per line, in order, no extra sections) — 0.5 mark"
   ],
   "examinerNote": "Eval design is where 'it seems to work' becomes a number you can defend: representative tasks, a held-out set, clear pass criteria, and guardrails against gaming the metric."
  }

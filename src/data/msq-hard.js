@@ -142,7 +142,8 @@ export const msqHard = [
   },
   {
     id: 'msq-hard-07', kind: 'msq', tier: 'hard', topic: 'Canary & feature flags', week: 'Week 2', difficulty: 'Harder than exam',
-    scenario: 'Canary overall conversion: 10% → 11%. New users are 80% of canary traffic vs 20% of control and convert 12% on both versions; returning users convert 8% → 7%. Errors flat. Which statements are valid? (Select all valid.)',
+    scenario: 'Canary overall conversion: 10% → 11%, errors flat. Read the segmented data table. Which statements are valid? (Select all valid.)',
+    dataTable: 'Segment     Share: control/canary   Conv. control → canary\nNew users            20% / 80%              12% → 12%\nReturning            80% / 20%               8% → 7%',
     options: [
       'Traffic-mix shift toward high-converting new users can fake an overall conversion gain',
       'Like-for-like segment comparison is required before crediting the release with improvement',
