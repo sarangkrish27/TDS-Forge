@@ -17,9 +17,9 @@ const plan = [
   ['Days 3–4', 'Notes: Agents & control, RAG, Prompt/context. Subjective tasks 1, 4, 7 and 10 (prompt, rubric, trace, eval design), written under their word limits.'],
   ['Day 5', 'Notes: Reliability, APIs/auth/deployment, Costs. MCQ/MSQ from Weeks 2–3. Subjective task 2 (context cards).'],
   ['Day 6', 'Notes: Metrics traps + Audit mindset + Exam technique. Subjective tasks 3, 5 and 6 (stakeholders, audit table, one-edit fix).'],
-  ['Day 7', 'Notes: Delegation/loops/swarms; skim Dev tooling. Finish remaining questions. Subjective tasks 8 and 9.'],
+  ['Day 7', 'Notes: Delegation/loops/swarms; skim Dev tooling. Finish Normal practice, then start Exam level MCQ/MSQ where options get close. Subjective tasks 8 and 9.'],
   ['Day 8', 'Full-length mock: 90 minutes, exam conditions, no feedback until you submit. Then review every explanation and name the trap that caught you.'],
-  ['Day 9', 'Open the Tracker: redo your mistake notebook and weakest topics first. Run the flashcards, then read the cheat sheet.'],
+  ['Day 9', 'Open the Tracker: redo your mistake notebook and weakest topics first, then a Harder-than-exam set if Exam level feels comfortable. Flashcards, then the cheat sheet.'],
   ['Day 10 — 9 Jan', 'Light revision only: flashcards, the one-page cheat sheet, and model answers. Sleep early. In the exam, commit to your answer before doubting it.'],
 ]
 const mindset = [

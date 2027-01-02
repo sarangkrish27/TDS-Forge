@@ -2,9 +2,7 @@
 import { computed, ref } from 'vue'
 import { progress, resetProgress, storageOK } from '../composables/useProgress.js'
 import { notes } from '../data/notes.js'
-import { mcq } from '../data/mcq.js'
-import { msq } from '../data/msq.js'
-import { subjective } from '../data/subjective.js'
+import { mcqAll as mcq, msqAll as msq, subjectiveAll as subjective } from '../data/tiers.js'
 
 const emit = defineEmits(['go'])
 const EXAM_DATE = new Date(2027, 0, 10)
@@ -62,6 +60,12 @@ function doReset() {
         <div :style="{ width: (b.total ? Math.round((b.done / b.total) * 100) : 0) + '%' }"></div>
       </div>
     </div>
+    <p class="small muted">
+      Every practice type now has three levels — <strong>Normal practice</strong> (56 MCQ · 24 MSQ ·
+      20 subjective), <strong>Exam level</strong> at May 2026 difficulty with close, confusable
+      options (30 · 16 · 10), and <strong>Harder than exam</strong> (20 · 12 · 6). Open MCQ, MSQ or
+      Subjective and pick your level; mocks still draw from the Normal bank.
+    </p>
     <div class="btn-row left" style="margin-top: 1rem">
       <button type="button" class="btn" @click="emit('go', 'notes')">Start with the notes →</button>
       <button type="button" class="btn secondary" @click="emit('go', 'mcq')">Practise MCQ</button>

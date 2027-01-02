@@ -2,16 +2,15 @@
 import { computed } from 'vue'
 import { progress } from '../composables/useProgress.js'
 import { notes } from '../data/notes.js'
-import { mcq } from '../data/mcq.js'
-import { msq } from '../data/msq.js'
+import { objectiveAll } from '../data/tiers.js'
 
 const emit = defineEmits(['go'])
 const EXAM_DATE = new Date(2027, 0, 10)
 const daysLeft = Math.max(0, Math.ceil((EXAM_DATE.getTime() - Date.now()) / 86400000))
 const objectiveDone = computed(
-  () => [...mcq, ...msq].filter((q) => progress.attempts[q.id]).length,
+  () => objectiveAll.filter((q) => progress.attempts[q.id]).length,
 )
-const objectiveTotal = mcq.length + msq.length
+const objectiveTotal = objectiveAll.length
 const objectivePct = computed(() => Math.round((objectiveDone.value / objectiveTotal) * 100))
 </script>
 
@@ -42,7 +41,7 @@ const objectivePct = computed(() => Math.round((objectiveDone.value / objectiveT
     <h1>Specify. Verify.<br /><span class="grey">Then score.</span></h1>
     <p class="sub">
       Master Tools in Data Science for the <strong>10 January 2027</strong> end-term: revision notes
-      written in plain English, scenario practice in the exact shape of the paper, and a timed mock —
+      written in plain English, scenario practice in the exact shape of the paper at three levels — Normal, Exam level and Harder than exam — and a timed mock —
       all predicted from how the May 2026 paper was actually built.
     </p>
     <div class="btn-row">

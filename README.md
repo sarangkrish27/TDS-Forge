@@ -3,9 +3,14 @@
 A Vue 3 + Vite study app for the **Tools in Data Science (SE2002)** end-term exam on
 **10 January 2027** (Sep 2026 term, IIT Madras BS).
 
-Inside: 13 revision notes, **56 MCQ**, **24 MSQ**, **20 subjective tasks** (Set 1 + Set 2,
-including paired audit and flawed-advice sequences) with model answers and self-grading
-rubrics, a **90-minute full-length mock** under exam conditions (22 MCQ + 8 MSQ + 5 subjective,
+Inside: 13 revision notes and practice at three levels for every question type —
+**Normal practice** (56 MCQ, 24 MSQ, 20 subjective tasks in Set 1 + Set 2, including paired
+audit and flawed-advice sequences), **Exam level** at May 2026 difficulty with close,
+confusable options (30 MCQ, 16 MSQ, 10 subjective), and **Harder than exam** (20 MCQ,
+12 MSQ, 6 subjective). Open MCQ, MSQ or Subjective and pick a level from the section
+cards; each level keeps its own filters, bookmarks and progress. Model answers and
+self-grading rubrics included, plus a **90-minute full-length mock** (drawn from the
+Normal bank) under exam conditions (22 MCQ + 8 MSQ + 5 subjective,
 no feedback until you submit), the original 45-minute quick mock, a **weak-topic tracker and
 mistake notebook** with bookmarks, a printable **one-page cheat sheet**, and **flashcards**
 generated from the notes' recall checks. Everything is predicted from the May 2026 paper

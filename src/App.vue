@@ -54,9 +54,9 @@ function toggleTheme() {
     </div>
     <HomeView v-if="view === 'home'" @go="go" />
     <NotesView v-else-if="view === 'notes'" :key="'notes-' + (navPayload.search || '')" :initial-search="navPayload.search || ''" />
-    <McqView v-else-if="view === 'mcq'" :key="'mcq-' + (navPayload.topic || '')" :initial-topic="navPayload.topic || ''" />
-    <MsqView v-else-if="view === 'msq'" :key="'msq-' + (navPayload.topic || '')" :initial-topic="navPayload.topic || ''" />
-    <SubjectiveView v-else-if="view === 'subjective'" />
+    <McqView v-else-if="view === 'mcq'" :key="'mcq-' + (navPayload.tier || '') + '-' + (navPayload.topic || '')" :initial-topic="navPayload.topic || ''" :initial-tier="navPayload.tier || ''" />
+    <MsqView v-else-if="view === 'msq'" :key="'msq-' + (navPayload.tier || '') + '-' + (navPayload.topic || '')" :initial-topic="navPayload.topic || ''" :initial-tier="navPayload.tier || ''" />
+    <SubjectiveView v-else-if="view === 'subjective'" :key="'subjective-' + (navPayload.tier || '')" :initial-tier="navPayload.tier || ''" />
     <MockView v-else-if="view === 'mock'" @go="go" @mock-active="fullMockActive = $event" />
     <TrackerView v-else-if="view === 'tracker'" @go="go" />
     <CheatSheetView v-else-if="view === 'cheat'" />

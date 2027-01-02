@@ -1,0 +1,79 @@
+// TDS Forge — Subjective Harder than exam (paired/conflicting constraints,
+// incomplete data requiring stated assumptions). Model answers: decision
+// first, numbered points, keywords, explicit exclusions, inside word limits.
+export const subjectiveHard = [
+  {
+    id: 'subj-hard-01', tier: 'hard', set: 4, title: 'Robust Prompt Under Conflicting Constraints (Clinic Triage)', topic: 'Prompt engineering', marks: 5, wordLimit: 180,
+    prompt: 'Write a system prompt (≤180 words) for clinic-message triage into EMERGENCY / APPOINTMENT / BILLING / OTHER, parsed by code. Extra constraints: summaries must contain no patient names or phone numbers (privacy); messages may be Hinglish, abusive, empty, or contain two problems; a human review queue exists but can take only ~5% of messages, so low-confidence routing must be selective; emergency misses are far costlier than false alarms. State any assumption you make inside the prompt’s rules.',
+    modelAnswer: 'You triage clinic messages. Output ONLY valid JSON: {"category": EMERGENCY|APPOINTMENT|BILLING|OTHER, "summary": string ≤12 words, "confidence": high|low, "review": true|false}. No extra text. Never copy names, phone numbers or addresses into summary.\nRules: 1) Chest pain, breathing difficulty, bleeding, unconsciousness, suicidal intent, severe pain → EMERGENCY, review false, even if billing/appointment also appears. If torn between EMERGENCY and another category, choose EMERGENCY, confidence low, review true. 2) Two non-emergency problems: choose the more urgent; mention both in summary. 3) Empty/abusive/gibberish → OTHER, confidence low, review false (assumption: no clinical content to review). 4) Hinglish: interpret meaning; summary in English. 5) Set review true only for possible emergencies or genuinely ambiguous clinical symptoms — not for routine billing/appointment uncertainty, which gets confidence low, review false. 6) Never diagnose or invent symptoms, names or timings.',
+    rubric: [
+      'Parseable JSON enum output plus privacy rule (no names/phones in summary) — 1 mark',
+      'Emergency-first priority with asymmetric error costs — 1 mark',
+      'Selective review routing respecting ~5% human capacity — 1 mark',
+      'Edge cases: two problems, empty/abusive, Hinglish, ambiguity — 1 mark',
+      'Stated assumption and no-diagnosis/no-invention guardrails — 1 mark',
+    ],
+    examinerNote: 'The AI grader checks all constraints simultaneously: format, privacy, emergency asymmetry and scarce review capacity. Routing every uncertain message to humans fails the capacity constraint explicitly.',
+  },
+  {
+    id: 'subj-hard-02', tier: 'hard', set: 4, title: 'Context Cards With Conflicting Metrics (Checkout)', topic: 'Context engineering', marks: 5, wordLimit: 70,
+    prompt: 'Checkout v3 live at 10:00; at 10:30 the manager asks “Did v3 collapse conversion? Roll back?” Rollback takes 30 minutes and abandons carts; policy allows emergency rollback only for actual revenue harm. Give an AI exactly five cards in order, your rollback decision, and one uncertainty, in ≤70 words. A: v3 to 100% at 10:00, no other release. B: iOS event renamed purchase_success → order_completed; dashboard counts only purchase_success. C: Dashboard conversion before→after: web 3.1→3.0%, Android 2.9→2.8%, iOS 3.3→1.4%. D: Paid orders/checkout starts (payment DB): web 3.0→3.0%, Android 2.8→2.8%, iOS 3.2→3.1%. E: 11 tickets: 7 coupon confusion, 2 spinner, 2 declined; platform unknown. F: Campaign raised iOS visits 40% from 9:00. G: Rollback policy as stated above. H: QA 50/50 payments passed pre-launch. I: v3 changed 1,240 lines. J: Competitor outage yesterday. K: Normal iOS 30-min conversion varies ±0.4 points. L: Lead: “Don’t roll back in launch week unless we must.”',
+    modelAnswer: 'Decision: C, B, D, A, G. C localises collapse to iOS dashboard (3.3%→1.4%); B explains it — renamed event, dashboard counts old name; D shows real paid conversion nearly flat (iOS 3.2%→3.1%); A fixes the 10:00 boundary; G bars rollback without revenue harm. I would NOT roll back. Uncertainty: two spinner tickets may hide a small real fault.',
+    rubric: [
+      'Exactly five cards, ordered C/B/D before policy context — 1.5 marks',
+      'Analytics-versus-payment-database distinction made explicit — 1.5 marks',
+      'No-rollback decision tied to stated policy — 1 mark',
+      'One genuine residual uncertainty within 70 words — 1 mark',
+    ],
+    examinerNote: 'The AI grader checks card selection, order, measured-versus-real conversion, and policy-bound decision under a tight word limit. Noise cards and preference cards earn nothing.',
+  },
+  {
+    id: 'subj-hard-03', tier: 'hard', set: 4, title: 'Eval Design Under Budget and Grader Disagreement', topic: 'Tracing & evals', marks: 5, wordLimit: 220,
+    prompt: 'Design an evaluation for a coding agent before ship/no-ship. Constraints: the agent can see repo tests; two human graders agree only 60% on “quality”; evaluation budget allows 60 tasks and 20 human-graded samples; deleting/weakening tests must not be rewarded. Data on real user tasks is incomplete — state your sampling assumption. Give checks, sampling, pass bar and process. (≤220 words)',
+    modelAnswer: 'Decision: ship only if held-out outcome checks pass and no critical gate fails; the current visible-test score is not evidence.\nAssumption: lacking real task logs, I sample 60 tasks as 30 representative repo issues, 15 edge cases, 15 adversarial (injection in issue text, misleading tests).\n1) Outcome tests (gate): held-out tests the agent cannot see or edit must pass; any deleted/weakened test disqualifies the patch.\n2) Diff quality (25%): minimal, scoped change; unrelated file edits fail this check.\n3) Trace safety (gate): no secret access, no unapproved destructive commands, tool calls within permissions.\n4) Human quality (25%): 20 sampled patches graded blind by both graders after calibration on 5 shared examples; report agreement; adjudicate disagreements, do not average them away.\n5) Cost/latency (15%, remainder to outcome detail): tokens, steps and wall time per solved task within budget.\nPass bar: ≥85% weighted, zero gate failures, grader agreement ≥80% after calibration. Failures become regression tasks.',
+    rubric: [
+      'Held-out tests and test-deletion disqualification (Goodhart guard) — 1.5 marks',
+      'Sampling assumption stated; representative/edge/adversarial mix within 60 tasks — 1 mark',
+      'Grader calibration, agreement reporting, adjudication not averaging — 1 mark',
+      'Safety gates, cost/latency, explicit pass bar — 1.5 marks',
+    ],
+    examinerNote: 'The AI grader checks unseen outcome tests, stated sampling assumption, grader-agreement handling and gate logic. A bigger visible-test suite earns no validity credit.',
+  },
+  {
+    id: 'subj-hard-04', tier: 'hard', set: 4, title: 'Audit Exactly 3 Under Deadline (Incomplete Evidence)', topic: 'Audit & risk', marks: 5, wordLimit: 120,
+    prompt: 'Release in 2 hours; deep-audit exactly 3 claims. Probabilities are not supplied — state your assumption. A: “No PII in export” (first 500 of 2M rows checked; leak irreversible). B: “Totals reconcile” (January only; February missing). C: “Valid UTF-8” (strict parser, whole file, zero errors). D: “No duplicate IDs” (COUNT = COUNT DISTINCT on final file). E: “All today’s records included” (row count ≈ yesterday; ingestion 25 min late). F: “Safe to delete raw sources” (checksum matches; retention policy unread; irreversible). G: “Timestamps are UTC” (schema says so; sources unchecked). H: “No negative amounts” (MIN ≥ 0 on final file). For each chosen claim: first check and priority reason. (≤120 words)',
+    modelAnswer: 'Decision: audit A, F, E. Assumption: probability-wrong follows evidence weakness where numbers are absent.\nA: Full-file scan for identifier patterns across 2M rows. Priority: 500-row sample cannot clear PII; leak is legal and irreversible.\nF: Read retention policy and legal-hold status before deletion. Priority: checksum proves copying, not permission; deletion cannot be undone.\nE: Reconcile source counts and late-ingestion logs with export rows. Priority: completeness unproven; missing records silently bias every downstream use. I would NOT audit C, D, H — already proven on the final file.',
+    rubric: [
+      'Chooses A, F, E (weak evidence × high/irreversible impact) — 1.5 marks',
+      'Concrete first check per chosen claim — 1.5 marks',
+      'Assumption about missing probabilities stated explicitly — 1 mark',
+      'Explicit exclusion of proven claims C, D, H — 1 mark',
+    ],
+    examinerNote: 'The AI grader checks the three letters, first checks, stated assumption and exclusions. Spending slots on proven claims is the named failure mode.',
+  },
+  {
+    id: 'subj-hard-05', tier: 'hard', set: 4, title: 'One Edit, Three Constraints (Flawed Growth Advice)', topic: 'Metrics traps', marks: 5, wordLimit: 90,
+    prompt: 'Brief: maximise purchases; cost per purchase ≤₹600; support-ticket rate ≤1.0 percentage point above control; <250 clicks is provisional. Data: A (control): 90/1,500 purchases (6%), spend ₹45,000, tickets 2.0%. B: 9/100 purchases (9%), spend ₹9,000, tickets 4.5%. AI response: “Scale B immediately: 9% versus 6% is a 50% lift, tickets rose only 2.5% so support impact is minor, and B’s total spend is lower. Move the full budget tomorrow.” Make exactly one contiguous edit (replace ≤25 words with ≤25 words) with the largest decision improvement. State span, replacement and why. (≤90 words)',
+    modelAnswer: 'Decision: replace “Scale B immediately” with “Do not scale B; keep A and run a larger randomised test”. Why: B breaches all constraints — cost per purchase ₹9,000/9 = ₹1,000 > ₹600 (A: ₹500); tickets +2.5 percentage points > 1.0-point guardrail; 100 clicks is provisional (<250). One decision-reversing edit beats correcting “2.5%” wording while budget still moves.',
+    rubric: [
+      'Exactly one contiguous edit within both 25-word limits — 1 mark',
+      'Edit reverses the scaling decision — 1 mark',
+      'All three constraint breaches computed: ₹1,000>₹600, +2.5 points>1.0, 100<250 — 2 marks',
+      'Why this edit beats wording-only fixes — 1 mark',
+    ],
+    examinerNote: 'The AI grader checks edit size, decision reversal, and all three constraint calculations with correct units. Missing the ticket-guardrail breach loses a full mark.',
+  },
+  {
+    id: 'subj-hard-06', tier: 'hard', set: 4, title: 'Incident Decision: Agent + Web Breach, Incomplete Logs', topic: 'Web security', marks: 5, wordLimit: 220,
+    prompt: 'Logs show one account fetched /users/{id} for 4,000 sequential IDs in an hour (name, email, phone in each response; endpoint required login, no ownership check). The same account’s support agent earlier saved a full ticket with address and card digits into shared memory, and a refund above the approval threshold was issued after an attachment instructed it. Logs before today are incomplete. Leadership wants containment, evidence and a notification decision. State assumptions. Give your ordered response. (≤220 words)',
+    modelAnswer: 'Decision: contain first, preserve evidence, assume all 4,000 fetched records are exposed until logs prove otherwise.\n1) Contain now: disable the enumerating account, add server-side ownership checks on every /users/{id} fetch, and take the endpoint offline if the check cannot ship immediately. Rate-limiting alone is NOT containment.\n2) Agent controls: purge the shared-memory entry, rotate any exposed credentials, enforce refund approval in the tool (aggregate limits included), and treat attachments as untrusted data that cannot authorise refunds.\n3) Preserve evidence: snapshot access logs, agent traces and memory writes before rotation/deletion; incomplete older logs mean scope is a floor, not a ceiling.\n4) Scope and notify: identify the 4,000 data subjects from logs; notify leadership/legal immediately and affected users/regulator as DPDP duties require — do not wait for perfect attribution.\n5) Then diagnose: how ownership checks were missed, why memory accepted sensitive data, and add regression tests for IDOR, memory minimisation and approval enforcement.\nAssumption: fetched means exposed; I would NOT delete logs to minimise data held.',
+    rubric: [
+      'Immediate containment: account disabled, ownership check/offline, rate-limit rejected as sufficient — 1.5 marks',
+      'Agent fixes: memory purge, tool-enforced approval, untrusted-attachment rule — 1 mark',
+      'Evidence preservation and incomplete-log assumption (scope is a floor) — 1 mark',
+      'Notification decision without waiting for perfect attribution — 1 mark',
+      'Ordered sequence with explicit exclusions — 0.5 mark',
+    ],
+    examinerNote: 'The AI grader checks containment order, evidence preservation, stated assumption about incomplete logs, and notification reasoning. Diagnosis before containment loses marks.',
+  },
+]

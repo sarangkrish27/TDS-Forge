@@ -7,7 +7,11 @@ const props = defineProps({
   kind: { type: String, required: true },
   questions: { type: Array, required: true },
   initialTopic: { type: String, default: '' },
+  tierLabel: { type: String, default: '' },
+  intro: { type: String, default: '' },
+  backLabel: { type: String, default: '' },
 })
+const emit = defineEmits(['back'])
 
 const search = ref('')
 const topic = ref(props.initialTopic || 'All topics')
@@ -15,6 +19,10 @@ const level = ref('All levels')
 const status = ref('All')
 
 const topics = computed(() => ['All topics', ...[...new Set(props.questions.map((q) => q.topic))].sort()])
+const LEVEL_ORDER = ['Easy', 'Medium', 'Hard', 'Exam level', 'Harder than exam']
+const levels = computed(() =>
+  LEVEL_ORDER.filter((l) => props.questions.some((q) => q.difficulty === l)),
+)
 const filtered = computed(() =>
   props.questions.filter((q) => {
     if (topic.value !== 'All topics' && q.topic !== topic.value) return false
@@ -37,18 +45,26 @@ const attempted = computed(() => props.questions.filter((q) => attemptOf(q.id)).
 const correctCount = computed(
   () => props.questions.filter((q) => attemptOf(q.id)?.correct).length,
 )
-const title = computed(() => (props.kind === 'mcq' ? 'MCQ Practice' : 'MSQ Practice — select all valid'))
-const intro = computed(() =>
-  props.kind === 'mcq'
-    ? 'One best decision per scenario, exactly as the paper sets it. Commit to an answer before checking, then read the explanation for every option — including why the tempting wrong ones fail. That is where the learning is.'
-    : 'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected, because in the real paper both mistakes cost marks.',
+const title = computed(() => {
+  const base = props.kind === 'mcq' ? 'MCQ Practice' : 'MSQ Practice — select all valid'
+  return props.tierLabel ? `${base} — ${props.tierLabel}` : base
+})
+const introText = computed(
+  () =>
+    props.intro ||
+    (props.kind === 'mcq'
+      ? 'One best decision per scenario, exactly as the paper sets it. Commit to an answer before checking, then read the explanation for every option — including why the tempting wrong ones fail. That is where the learning is.'
+      : 'Select every valid statement, then check. Per-option explanations show exactly where you over- or under-selected, because in the real paper both mistakes cost marks.'),
 )
 </script>
 
 <template>
   <section class="card">
+    <div v-if="backLabel" class="btn-row left" style="margin-bottom: 0.7rem">
+      <button type="button" class="btn secondary" @click="emit('back')">{{ backLabel }}</button>
+    </div>
     <h2>{{ title }}</h2>
-    <p class="muted">{{ intro }}</p>
+    <p class="muted">{{ introText }}</p>
     <p><strong>{{ attempted }} / {{ questions.length }} attempted · {{ correctCount }} correct</strong></p>
     <div class="filters">
       <label class="grow">Search
@@ -61,7 +77,8 @@ const intro = computed(() =>
       </label>
       <label>Level
         <select v-model="level">
-          <option>All levels</option><option>Easy</option><option>Medium</option><option>Hard</option>
+          <option>All levels</option>
+          <option v-for="l in levels" :key="l">{{ l }}</option>
         </select>
       </label>
       <label>Status

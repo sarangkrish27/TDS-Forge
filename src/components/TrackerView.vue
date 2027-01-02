@@ -1,13 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue'
 import QuestionCard from './QuestionCard.vue'
-import { mcq } from '../data/mcq.js'
-import { msq } from '../data/msq.js'
-import { subjective } from '../data/subjective.js'
+import { mcqAll, msqAll, objectiveAll, subjectiveAll, tierLabel } from '../data/tiers.js'
 import { progress } from '../composables/useProgress.js'
 
 const emit = defineEmits(['go'])
-const all = [...mcq, ...msq]
+const all = objectiveAll
 const tab = ref('topics') // topics | mistakes | bookmarks
 
 // Map a question topic to the note that revises it (search term for Notes view).
@@ -68,6 +66,19 @@ const attemptedTotal = computed(() => all.filter((q) => progress.attempts[q.id])
 const correctTotal = computed(
   () => all.filter((q) => progress.attempts[q.id]?.correct).length,
 )
+const byTier = computed(() =>
+  ['normal', 'exam', 'hard'].map((id) => {
+    const bank = all.filter((q) => (q.tier || 'normal') === id)
+    const attempted = bank.filter((q) => progress.attempts[q.id])
+    return {
+      id,
+      label: tierLabel(id),
+      total: bank.length,
+      attempted: attempted.length,
+      correct: attempted.filter((q) => progress.attempts[q.id].correct).length,
+    }
+  }),
+)
 
 // Snapshot so a card does not vanish the moment you retry it correctly.
 function snapshotMistakes() {
@@ -79,13 +90,22 @@ function refreshMistakes() {
 }
 const bookmarkedQuestions = computed(() => all.filter((q) => progress.bookmarks.includes(q.id)))
 const bookmarkedTasks = computed(() =>
-  subjective.filter((t) => progress.bookmarks.includes(t.id)),
+  subjectiveAll.filter((t) => progress.bookmarks.includes(t.id)),
 )
 
 function retryTopic(g) {
-  // Send the student to the bank that holds this topic, filtered to it.
-  const inMcq = mcq.some((q) => q.topic === g.name)
-  emit('go', inMcq ? 'mcq' : 'msq', { topic: g.name })
+  // Send the student to the bank and level that hold their missed questions
+  // on this topic, filtered to it (Normal if nothing missed there yet).
+  const inMcq = mcqAll.some((q) => q.topic === g.name)
+  const bank = inMcq ? mcqAll : msqAll
+  const missed = bank.filter(
+    (q) => q.topic === g.name && progress.attempts[q.id] && !progress.attempts[q.id].correct,
+  )
+  const tierCounts = {}
+  for (const q of missed) tierCounts[q.tier || 'normal'] = (tierCounts[q.tier || 'normal'] || 0) + 1
+  const tier =
+    Object.entries(tierCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'normal'
+  emit('go', inMcq ? 'mcq' : 'msq', { topic: g.name, tier })
 }
 function reviseTopic(g) {
   emit('go', 'notes', { search: noteSearch(g.name) })
@@ -107,6 +127,12 @@ function levelClass(g) {
     <p>
       <strong>{{ correctTotal }} / {{ attemptedTotal }} attempted correct</strong>
       <span class="muted"> · {{ mistakes.length }} in the mistake notebook · {{ progress.bookmarks.length }} bookmarked</span>
+    </p>
+    <p class="small muted">
+      By level:
+      <template v-for="(g, i) in byTier" :key="g.id">
+        <strong>{{ g.label }}</strong> {{ g.correct }}/{{ g.attempted }} correct of {{ g.total }}<template v-if="i < byTier.length - 1"> · </template>
+      </template>
     </p>
     <div class="btn-row left" role="tablist" aria-label="Tracker sections">
       <button type="button" class="btn" :class="{ secondary: tab !== 'topics' }" @click="tab = 'topics'">Topics &amp; weeks</button>
@@ -218,7 +244,7 @@ function levelClass(g) {
       <h3>Bookmarked subjective tasks</h3>
       <ul class="tight">
         <li v-for="t in bookmarkedTasks" :key="t.id">
-          <strong>Set {{ t.set }} · {{ t.title }}</strong> ({{ t.marks }} marks)
+          <strong>{{ t.tier ? tierLabel(t.tier) : 'Set ' + t.set }} · {{ t.title }}</strong> ({{ t.marks }} marks)
         </li>
       </ul>
       <div class="btn-row left">

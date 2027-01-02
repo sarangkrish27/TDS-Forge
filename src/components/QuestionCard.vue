@@ -82,7 +82,7 @@ function notePrefix(i) {
     <div class="meta">
       <span class="badge">Q{{ index + 1 }} · {{ question.topic }}</span>
       <span class="badge">{{ question.week }}</span>
-      <span class="badge" :class="question.difficulty === 'Hard' ? 'high' : question.difficulty === 'Medium' ? 'medium' : 'low'">
+      <span class="badge" :class="question.difficulty === 'Medium' ? 'medium' : question.difficulty === 'Easy' ? 'low' : 'high'">
         {{ question.difficulty }}
       </span>
       <span v-if="!hidePrior && prior && !checked" class="badge" :class="prior.correct ? 'done' : 'missed'">
